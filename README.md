@@ -1,133 +1,135 @@
 # web-porto
 
-Website portfolio pribadi. Dua bahasa (EN/ID), mode gelap dan terang, animasi beranda berbasis WebGL, tanpa framework. Isinya HTML, CSS, dan JavaScript modular biasa, dengan Vite untuk dev server dan build.
+Altian's personal portfolio, live at **https://altianten.github.io**. It's bilingual (EN/ID), has dark and light modes and a WebGL hero animation, and uses no framework. It's plain HTML, CSS and modular JavaScript, with Vite for the dev server and the build.
 
-## Menjalankan
+## Getting started
 
-Butuh Node.js 18 atau lebih baru.
+Requires Node.js 18 or newer.
 
 ```bash
 npm install
-npm run dev       # dev server di http://localhost:5173
-npm run build     # hasil siap upload ada di folder dist/
-npm run preview   # cek hasil build secara lokal
-npm run assets    # buat ulang gambar pratinjau link dan CV PDF dari isi src/content/
+npm run dev       # dev server at http://localhost:5173
+npm run build     # production build in dist/
+npm run preview   # serve the production build locally
+npm run assets    # regenerate the link preview image and the CV PDFs from src/content/
 ```
 
-Folder `dist/` bisa langsung di-deploy ke Netlify, Vercel, Cloudflare Pages, GitHub Pages, atau hosting statis apa pun.
+`dist/` is a static site and can go on any static host (GitHub Pages, Netlify, Vercel, Cloudflare Pages, …).
 
-## Mengisi konten
+## Editing content
 
-Semua isi situs ada di `src/content/`. Kamu tidak perlu menyentuh HTML atau CSS untuk menambah karya.
+Everything the site says lives in `src/content/`. Adding work doesn't need any HTML or CSS changes.
 
-| File | Isinya |
+| File | Contents |
 | --- | --- |
-| `src/content/profile.js` | Nama, peran, kota, zona waktu & jam kerja, email, nomor WhatsApp, tautan, bio, cara kerja, pengalaman |
-| `src/content/projects.js` | Daftar karya beserta studi kasusnya. Salin satu objek untuk menambah proyek baru |
-| `src/content/skills.js` | Skill di grafik Tentang beserta tingkat penguasaannya (1–5) |
-| `src/content/log.js` | Catatan kegiatan. Otomatis diurutkan dari tanggal terbaru |
+| `src/content/profile.js` | Name, role, city, time zone and working hours, email, WhatsApp number, links, CV paths, hero ending, bio, principles, experience |
+| `src/content/projects.js` | Projects and their case studies. Copy an entry to add a new one |
+| `src/content/skills.js` | Skills shown in the About chart, each with a proficiency level (1–5) |
+| `src/content/log.js` | Activity log, sorted newest first |
 
-**Grafik di Tentang.** "Tools yang paling kukuasai" membaca `src/content/skills.js`: jumlah titik adalah `level` (1–5) yang kamu tentukan, sedangkan angka "N proyek" dihitung otomatis dari `stack` di `projects.js`. Tool yang sebidang digabung jadi satu skill lewat `uses` (misalnya Scikit-learn dan XGBoost jadi Machine learning), dan nama tool-nya tampil kecil di bawah label. Tool di `stack` yang belum masuk skill mana pun otomatis tampil di baris "Juga pernah kupakai". "Jenis proyek" dihitung dari `category` ditambah `secondaryCategories` (opsional) tiap proyek.
+Fields shaped like `{ en: "...", id: "..." }` are bilingual; plain strings show the same in both languages.
 
-**Kontak.** Pesan di bagian Kontak ditulis seperti surat dengan isian (nama, kebutuhan, cerita), lalu dibuka sebagai link WhatsApp (`wa.me`) atau email yang sudah berisi pesan, tanpa server. Pilihan "Butuh apa?" ada di `NEEDS` di `src/scripts/features/contact.js`, dan teksnya di `src/i18n/*.js` (bagian `composer`). Strip 24 jam dan status "jam kerja" memakai `timeZone` dan `workingHours` di `profile.js`.
+**About charts.** "Tools I know best" reads `skills.js`. The number of filled dots is the `level` you set, and the "N projects" count is worked out from each project's `stack`. Related tools are grouped into one skill through `uses` (Scikit-learn and XGBoost become Machine learning, for example), and their names show in small type under the label. Any tool in a `stack` that no skill covers appears in the "Also used" line. "Kinds of projects" counts each project's `category` plus its optional `secondaryCategories`.
 
-Field yang berbentuk `{ en: "...", id: "..." }` adalah teks dua bahasa. Field berupa string biasa tampil sama di kedua bahasa.
+**Contact.** The message is written as a letter with blanks (name, need, story) and opens as a pre-filled WhatsApp (`wa.me`) or email link, with no server involved. The "what do you need" options are `NEEDS` in `src/scripts/features/contact.js`; their text lives under `composer` in `src/i18n/*.js`. The 24-hour strip and the "working hours" status use `timeZone` and `workingHours` from `profile.js`.
 
-**Gambar proyek.** Kalau proyek punya screenshot, taruh file di `public/work/` lalu isi `image: "work/nama-file.webp"` di proyeknya (tanpa garis miring di depan). Gunakan rasio sekitar 16:10, lebar minimal 1600 px, supaya tetap tajam di layar HiDPI. Proyek tanpa screenshot otomatis dapat cover SVG yang warnanya ikut tema.
+**Project images.** Put a screenshot in `public/work/` and set `image: "work/file-name.webp"` on the project (no leading slash). Aim for roughly 16:10 and at least 1600 px wide so it stays sharp on HiDPI screens. Projects without a screenshot get a generated SVG cover that follows the theme.
 
-**Bagian yang bisa disembunyikan.** Kalau `logEntries` di `log.js` kosong, bagian Catatan beserta menunya otomatis disembunyikan. Begitu juga Pengalaman kalau `experience` di `profile.js` kosong.
+**Sections that hide themselves.** The Log section and its nav item disappear while `logEntries` in `log.js` is empty, and Experience does the same while `experience` in `profile.js` is empty.
 
-**Teks antarmuka.** Label tombol, judul section, dan teks kecil lainnya ada di `src/i18n/en.js` dan `src/i18n/id.js`. Struktur key di kedua file harus sama.
+**Interface text.** Button labels, section titles and other small copy are in `src/i18n/en.js` and `src/i18n/id.js`. Both files must have the same keys.
 
-## CV dan pratinjau link
+## CV and link previews
 
-`npm run assets` membuat tiga file dari isi `src/content/` (profil, proyek, skill), memakai Chrome atau Edge yang sudah terpasang:
+`npm run assets` renders three files from `src/content/` (profile, projects, skills) using the Chrome or Edge already installed on the machine:
 
-- `public/cv/altian-cv-en.pdf` dan `public/cv/altian-cv-id.pdf`: CV satu kolom ukuran A4. Bagian yang kosong (misalnya Pengalaman) tidak ditampilkan. Path-nya diatur di `cv` pada `profile.js`, dan link "Unduh CV" di bagian Kontak mengikuti bahasa yang aktif.
-- `public/og-image.png`: gambar 1200 × 630 yang muncul saat link situs dibagikan di WhatsApp, LinkedIn, atau X.
+- `public/cv/altian-cv-en.pdf` and `public/cv/altian-cv-id.pdf`: a one-column A4 CV. Empty sections, such as Experience, are left out. The paths are set by `cv` in `profile.js`, and the "Download CV" link in Contact follows the active language.
+- `public/og-image.png`: the 1200 × 630 image shown when the site is shared on WhatsApp, LinkedIn or X.
 
-Jalankan lagi setiap kali profil, proyek, atau skill berubah. Kalau browser tidak ditemukan otomatis, set `BROWSER_PATH`.
+Run it again whenever the profile, projects or skills change. If the browser isn't found automatically, set `BROWSER_PATH`.
 
-Judul, deskripsi, dan tag pratinjau ditulis statis di `index.html`, karena aplikasi chat dan media sosial tidak menjalankan JavaScript. Setelah situs online, isi `VITE_SITE_URL` di `.env` (misalnya `https://altian.dev`), lalu jalankan `npm run assets` dan `npm run build` lagi, supaya gambar pratinjau memakai alamat lengkap dan alamat situs ikut tercetak di CV.
+The title, description and preview tags are written statically in `index.html`, because chat apps and social networks don't run JavaScript. `VITE_SITE_URL` in `.env` holds the site's address; it makes the preview image URL absolute and is printed on the CV. If the address changes (a custom domain, say), update it and run `npm run assets` again.
 
-## Deploy
+## Deployment
 
-Situs tayang di **https://altianten.github.io**. Setiap push ke branch `main` menjalankan `.github/workflows/deploy.yml`: GitHub Actions menjalankan `npm ci` dan `npm run build`, lalu mempublikasikan folder `dist/` ke GitHub Pages. Prosesnya sekitar satu sampai dua menit, dan statusnya bisa dilihat di tab **Actions** repo.
+Every push to `main` runs `.github/workflows/deploy.yml`: GitHub Actions runs `npm ci` and `npm run build`, then publishes `dist/` to GitHub Pages. It takes a minute or two; progress shows in the repository's **Actions** tab.
 
-Jadi alurnya cukup: ubah isi, cek dengan `npm run dev`, jalankan `npm run assets` kalau profil, proyek, atau skill berubah, lalu commit dan push.
+So the routine is: edit, check with `npm run dev`, run `npm run assets` if the profile, projects or skills changed, then commit and push.
 
-Pengaturan sekali saja (sudah dilakukan): **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-## Animasi beranda
+## Hero animation
 
-Animasi di beranda menceritakan cara kerjamu: ribuan titik data yang awalnya berserakan menyusun diri jadi tabel, dashboard, model, lalu bentuk penutup. Semuanya digambar langsung oleh browser dengan WebGL 2, jadi tetap tajam di resolusi berapa pun, mengikuti refresh rate layar (60/90/120 Hz), dan bereaksi ke kursor. Di perangkat yang tidak mendukung WebGL 2 (jarang), pengunjung melihat gambar diam dari bentuk penutup itu.
+The hero tells the story of the work: thousands of scattered data points arrange themselves into a table, a dashboard, a model, and finally an ending shape. It's drawn live with WebGL 2, so it stays sharp at any resolution, follows the display's refresh rate (60/90/120 Hz) and reacts to the pointer. Devices without WebGL 2 (rare) get a still image of the ending instead.
 
-**Bentuk penutup** diatur lewat `heroEnding` di `src/content/profile.js`:
+**The ending** is set by `heroEnding` in `src/content/profile.js`:
 
-- `web`: situs yang sudah online, dengan kurva naik di bagian hero-nya: hasil web dan hasil data dalam satu gambar. Ini yang dipakai sekarang.
-- `app`: jendela aplikasi yang sudah jadi (menu, kartu angka, grafik).
-- `logo`: tanda sembilan titik dari header.
-- `growth`: kurva yang naik, dengan ujung berwarna aksen.
-- `name`: namamu, ditulis dengan partikel.
+- `web`: a live website whose hero shows a rising trend, the web result and the data result in one picture. This is the current choice.
+- `app`: a finished app window (menu, KPI cards, charts).
+- `logo`: the nine-dot mark from the header.
+- `growth`: a rising curve with an accent-coloured tip.
+- `name`: the name, written in particles.
 
-Saat `npm run dev`, tambahkan `?ending=web` (atau `app`, `logo`, `growth`, `name`) di URL untuk mencoba tanpa mengubah file.
+While `npm run dev` is running, add `?ending=web` (or `app`, `logo`, `growth`, `name`) to the URL to try one without editing the file.
 
-**Mengubah animasinya.**
+**Changing the animation.**
 
-- `hero-field/formations.js`: bentuk tiap tahap (data acak, tabel, grafik, jaringan, dan keempat bentuk penutup)
-- `hero-field/timeline.js`: urutan dan durasi tiap tahap
-- `hero-field/shaders.js`: gerakan partikel di GPU
-- Warna partikel ada di `tokens.css`: `--color-field-ink` dan `--color-field-accent`
+- `hero-field/formations.js`: the shape of each stage (raw data, table, chart, network, and the endings)
+- `hero-field/timeline.js`: order and duration of the stages
+- `hero-field/shaders.js`: particle motion on the GPU
+- Particle colours are in `tokens.css`: `--color-field-ink` and `--color-field-accent`
 
-## Struktur
+## Structure
 
 ```
-index.html                  markup + skrip kecil anti-kedip (tema & bahasa sebelum render)
+index.html                  markup + a tiny anti-flash script (theme & language before first paint)
 src/
-  content/                  data situs (yang paling sering kamu ubah)
-  i18n/                     teks antarmuka EN & ID
+  content/                  site data (what you'll edit most)
+  i18n/                     EN & ID interface text
   styles/
-    tokens.css              warna, font, spasi, durasi animasi
-    base.css                reset, default dokumen, utilitas
-    components/             satu file per bagian halaman
-    main.css                entry yang meng-import semuanya
+    tokens.css              colours, fonts, spacing, motion durations
+    base.css                reset, document defaults, utilities
+    components/             one file per part of the page
+    main.css                entry that imports everything
   scripts/
-    core/                   helper kecil: DOM, storage, motion, random
-    features/               satu modul per fitur (theme, i18n, showcase, ...)
-      hero-field/           animasi beranda (WebGL)
-    main.js                 entry, menyambungkan fitur ke elemennya
-  assets/                   font (Funnel Display & Funnel Sans, lisensi OFL) & favicon
+    core/                   small helpers: DOM, storage, motion, random
+    features/               one module per feature (theme, i18n, showcase, ...)
+      hero-field/           the hero animation (WebGL)
+    main.js                 entry, wires features to their elements
+  assets/                   fonts (Funnel Display & Funnel Sans, OFL) & favicon
 public/
-  work/                     screenshot proyek
+  work/                     project screenshots
+  cv/, og-image.png         generated by `npm run assets`
+tools/                      scripts behind `npm run assets`
 ```
 
-## Konvensi
+## Conventions
 
-- **CSS:** nama class pakai BEM (`.block__element`, `.block--modifier`), state pakai `is-*` (`.is-active`, `.is-scrolled`). Komponen hanya memakai token semantik `--color-*`, tidak pernah hex langsung, jadi tema cukup diatur di `tokens.css`.
-- **JS:** `camelCase` untuk fungsi dan variabel, `UPPER_SNAKE_CASE` untuk konstanta. Fitur diinisialisasi dengan `initX()` atau `createX()` yang mengembalikan API kecil.
-- **Penanda DOM:** JS mencari elemen lewat atribut `data-*`, bukan class. Jadi class boleh diganti untuk styling tanpa merusak perilaku.
-- Format dengan Prettier (`.prettierrc.json`) dan EditorConfig.
+- **CSS:** BEM class names (`.block__element`, `.block--modifier`) and `is-*` for state (`.is-active`, `.is-scrolled`). Components only use the semantic `--color-*` tokens, never raw hex, so theming lives entirely in `tokens.css`.
+- **JS:** `camelCase` for functions and variables, `UPPER_SNAKE_CASE` for constants. Features start with `initX()` or `createX()`, which return a small API.
+- **DOM hooks:** scripts find elements through `data-*` attributes, never classes, so classes can change for styling without breaking behaviour.
+- Formatting follows Prettier (`.prettierrc.json`) and EditorConfig.
 
-## Warna
+## Colour
 
-Situs terbuka di mode gelap secara bawaan. Pilihan pengunjung disimpan di browser.
+The site opens in dark mode; a visitor's choice is remembered in the browser.
 
-| Token | Gelap | Terang |
+| Token | Dark | Light |
 | --- | --- | --- |
-| Latar | `#111a2b` biru tinta | `#f2f4f7` kertas |
-| Blok bagian Karya & Kontak | `#162236` | `#e6eaf0` |
-| Teks | `#eef2f6` | `#111a2b` |
-| Teks sekunder | `#9aa8bd` (7.2:1) | `#4e5a6e` (6.3:1) |
-| Aksen | `#8fd3c0` mint | `#1c7362` toska tua |
+| Background | `#111a2b` ink blue | `#f2f4f7` paper |
+| Band (Work & Contact) | `#162236` | `#e6eaf0` |
+| Text | `#eef2f6` | `#111a2b` |
+| Secondary text | `#9aa8bd` (7.2:1) | `#4e5a6e` (6.3:1) |
+| Accent | `#8fd3c0` mint | `#1c7362` deep teal |
 
-Aksennya satu warna: mint di mode gelap, toska tua dengan rona yang sama di mode terang supaya tetap kontras di atas latar terang. Aksen dipakai untuk tombol utama, label kategori, sorotan di animasi, nama di puncak animasi, dan detail di bagian Kontak. Semua kombinasi teks lolos standar WCAG AA.
+There's a single accent: mint in dark mode, and a deep teal of the same hue in light mode so it keeps its contrast on a light background. It marks primary buttons, category labels, highlights in the animation and details in Contact. Every text pairing passes WCAG AA.
 
-## Animasi & performa
+## Motion & performance
 
-- Animasi beranda berjalan di GPU. Setiap frame, CPU hanya mengirim beberapa angka ke shader, jadi bebannya tetap ringan berapa pun jumlah titiknya. Jumlah titik menyesuaikan ukuran layar: sekitar 16.000 di desktop, 6.000 di HP.
-- Animasi berhenti sendiri saat beranda tidak terlihat atau tab tidak aktif, supaya tidak boros baterai.
-- Semua animasi lain hanya mengubah `transform` dan `opacity`, plus `clip-path` saat transisi tema. Properti ini dijalankan compositor, jadi tetap mulus di 60, 90, atau 120 Hz.
-- Saat scroll keluar dari beranda, animasinya memudar lewat CSS scroll-driven animation, tanpa JavaScript.
-- Di bagian Karya, gambar proyek tetap diam di kiri dan berganti mengikuti proyek yang sedang kamu baca di kanan.
-- Ganti tema memakai View Transitions API: tema baru melebar dari tombol tema.
-- Pengunjung yang mengaktifkan *reduce motion* di sistemnya akan melihat animasi beranda sebagai gambar diam (nama), tanpa gerakan.
+- The hero runs on the GPU. Each frame the CPU sends only a few numbers to the shader, so the cost stays low however many points there are. The point count scales with the screen: about 16,000 on desktop, 6,000 on phones.
+- The animation pauses when the hero is off screen or the tab is hidden, to save battery.
+- Every other animation only changes `transform` and `opacity` (plus `clip-path` for the theme transition). These run on the compositor, so they stay smooth at 60, 90 or 120 Hz.
+- Scrolling away from the hero fades it with a CSS scroll-driven animation, no JavaScript.
+- In Work, the project image stays pinned on the left and changes with the project you're reading on the right.
+- Switching themes uses the View Transitions API: the new theme grows out from the theme button.
+- Visitors with *reduce motion* turned on see the hero as a still image of the ending, with no movement.
