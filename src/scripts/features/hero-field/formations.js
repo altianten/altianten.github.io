@@ -13,7 +13,7 @@
  *   3 model      a small neural network with one active path
  *   4 ending     one of ENDINGS, chosen in profile.js (`heroEnding`):
  *                  app     a finished app window: sidebar, KPI cards, charts
- *                  web     a live website whose hero shows the rising trend
+ *                  web     a live website spread across the whole hero
  *                  logo    the nine-dot mark from the header
  *                  growth  a rising trend line with the area beneath it
  *                  name    the owner's name, set in the display face
@@ -402,7 +402,7 @@ const GROWTH_VALUES = [0.18, 0.24, 0.2, 0.3, 0.27, 0.38, 0.35, 0.48, 0.56, 0.52,
  * A trend that dips, recovers and climbs, inside the given box: axes, faint
  * gridlines, a lightly filled area, and the final climb in the accent colour.
  */
-function growthPrimitives({ left, right, baseline, height, scale = 1, axes = true }) {
+function growthPrimitives({ left, right, baseline, height, scale = 1, axes = true, grid = true, endRing = true }) {
   const values = GROWTH_VALUES;
   const step = (right - left) / (values.length - 1);
   const pointAt = (index) => [left + index * step, baseline + values[index] * height];
@@ -416,10 +416,12 @@ function growthPrimitives({ left, right, baseline, height, scale = 1, axes = tru
     );
   }
 
-  [0.25, 0.5, 0.75].forEach((fraction) => {
-    const y = baseline + fraction * height;
-    primitives.push(line(left, y, right, y, { thickness: 0.002, density: 0.6 }));
-  });
+  if (grid) {
+    [0.25, 0.5, 0.75].forEach((fraction) => {
+      const y = baseline + fraction * height;
+      primitives.push(line(left, y, right, y, { thickness: 0.002, density: 0.6 }));
+    });
+  }
 
   // Area under the curve, as thin vertical strips.
   const strips = 60;
@@ -442,7 +444,7 @@ function growthPrimitives({ left, right, baseline, height, scale = 1, axes = tru
 
   const [endX, endY] = pointAt(lastIndex);
   primitives.push(disc(endX, endY, 0.03 * scale, { accent: 1, density: 1.4 }));
-  primitives.push(ring(endX, endY, 0.06 * scale, { accent: 1, thickness: 0.004, density: 1.6 }));
+  if (endRing) primitives.push(ring(endX, endY, 0.06 * scale, { accent: 1, thickness: 0.004, density: 1.6 }));
 
   return primitives;
 }
@@ -453,46 +455,46 @@ function createGrowth(count, random) {
 }
 
 /**
- * A live website: a browser window with a landing page (nav, headline, buttons,
- * feature cards) whose hero shows the rising trend: the result on the web.
+ * A live website, spread across the whole hero rather than the stage box.
+ * Coordinates are in the spread frame: x and y from -1 to 1 over the frame
+ * (see SPREAD_ENDINGS), so shapes stretch with the screen; it only uses
+ * rectangles and lines, which stretch well.
+ *
+ * Layout, matching where the real hero copy is not: the page's 12-column
+ * grid as faint guides, a headline with buttons top left, three stat cards
+ * top right, and a rising trend running across the page underneath. Where the
+ * real copy sits on top, the shader dims the points (see the mask uniforms).
  */
 function createWebsite(count, random) {
-  const left = -0.7;
-  const right = 0.7;
-  const top = 0.45;
-  const bottom = -0.45;
-  const titleBar = 0.37;
-  const frame = { thickness: 0.004, density: 1.6 };
-  const text = (x0, y, width, half = 0.008, options = {}) => rect(x0, y - half, x0 + width, y + half, options);
-  const primitives = [...outline(left, bottom, right, top, frame), line(left, titleBar, right, titleBar, frame)];
+  const text = (x0, y, width, half, options = {}) => rect(x0, y - half, x0 + width, y + half, options);
+  const primitives = [];
 
-  // Browser chrome: window controls and an address bar with a padlock.
-  [0, 1, 2].forEach((index) => primitives.push(disc(left + 0.05 + index * 0.045, 0.41, 0.013, { density: 3 })));
-  primitives.push(...outline(-0.3, 0.392, 0.3, 0.428, { thickness: 0.003, density: 1.2 }));
-  primitives.push(disc(-0.27, 0.41, 0.008, { accent: 1, density: 3 }), text(-0.25, 0.41, 0.2, 0.005));
+  // Column guides.
+  const columns = 12;
+  for (let column = 0; column <= columns; column += 1) {
+    const x = -0.92 + (1.84 * column) / columns;
+    primitives.push(line(x, -0.95, x, 0.78, { thickness: 0.0016, density: 0.3 }));
+  }
 
-  // Site nav: logo, three links, a call-to-action.
-  primitives.push(disc(-0.63, 0.3, 0.016, { accent: 1, density: 2 }), text(-0.6, 0.3, 0.1));
-  [0.14, 0.26, 0.38].forEach((x) => primitives.push(text(x, 0.3, 0.08, 0.006)));
-  primitives.push(rect(0.5, 0.28, 0.64, 0.32, { accent: 1 }));
+  // Headline, two lines of copy, a primary and a secondary button.
+  primitives.push(text(-0.9, 0.66, 0.6, 0.02, { density: 1.2 }), text(-0.9, 0.56, 0.44, 0.02, { density: 1.2 }));
+  primitives.push(text(-0.9, 0.47, 0.5, 0.005), text(-0.9, 0.42, 0.36, 0.005, { density: 0.8 }));
+  primitives.push(rect(-0.9, 0.29, -0.76, 0.35, { accent: 1 }));
+  primitives.push(...outline(-0.73, 0.29, -0.59, 0.35, { thickness: 0.003, density: 1.4 }));
 
-  // Hero copy: headline, two lines of text, two buttons.
-  [0.17, 0.09].forEach((y, index) => primitives.push(text(-0.63, y, [0.52, 0.4][index], 0.024, { density: 1.2 })));
-  [0, -0.04].forEach((y, index) => primitives.push(text(-0.63, y, [0.46, 0.34][index], 0.006, { density: 0.9 })));
-  primitives.push(rect(-0.63, -0.15, -0.45, -0.1, { accent: 1 }));
-  primitives.push(...outline(-0.42, -0.15, -0.25, -0.1, { thickness: 0.003, density: 1.4 }));
-
-  // Hero visual: the rising trend.
-  primitives.push(...growthPrimitives({ left: 0.02, right: 0.58, baseline: -0.17, height: 0.4, scale: 0.75, axes: false }));
-  primitives.push(line(0.0, -0.17, 0.64, -0.17, { thickness: 0.003, density: 2 }));
-
-  // Three feature cards below the fold.
+  // Stat cards: outline, a value, a label.
   [0, 1, 2].forEach((index) => {
-    const x0 = -0.63 + index * 0.43;
-    primitives.push(...outline(x0, -0.4, x0 + 0.39, -0.24, { thickness: 0.003, density: 1.1 }));
-    primitives.push(disc(x0 + 0.05, -0.29, 0.014, { density: 2 }));
-    primitives.push(text(x0 + 0.03, -0.34, 0.22, 0.006), text(x0 + 0.03, -0.37, 0.15, 0.006, { density: 0.8 }));
+    const x0 = 0.1 + index * 0.27;
+    primitives.push(...outline(x0, 0.5, x0 + 0.24, 0.7, { thickness: 0.0025, density: 1.2 }));
+    primitives.push(text(x0 + 0.03, 0.63, [0.1, 0.13, 0.08][index], 0.02, { accent: index === 2 ? 1 : 0 }));
+    primitives.push(text(x0 + 0.03, 0.56, 0.15, 0.005, { density: 0.9 }));
   });
+
+  // The trend, from bottom left to the top right of the page.
+  primitives.push(
+    ...growthPrimitives({ left: -0.86, right: 0.86, baseline: -0.6, height: 1.0, scale: 0.75, axes: false, grid: false, endRing: false }),
+    line(-0.92, -0.6, 0.92, -0.6, { thickness: 0.003, density: 2 }),
+  );
 
   return pointsFromPrimitives(primitives, count, random);
 }
@@ -555,10 +557,17 @@ export const ENDINGS = Object.keys(ENDING_BUILDERS);
 export const DEFAULT_ENDING = "app";
 
 /**
+ * Endings laid out in the spread frame (-1…1 over the frame the page gives
+ * the renderer, usually the whole hero) instead of the stage's design box.
+ */
+const SPREAD_ENDINGS = new Set(["web"]);
+
+/**
  * @param {{ count: number, name: string, fontFamily: string, ending?: string }} options
- * @returns {{ positions: Float32Array[], accents: Float32Array[], seeds: Float32Array }}
+ * @returns {{ positions: Float32Array[], accents: Float32Array[], seeds: Float32Array, spreadIndex: number }}
  *   positions[f] holds x,y pairs for formation f; accents[f] one value per point;
- *   seeds holds four random values per point (timing, path, drift, size).
+ *   seeds holds four random values per point (timing, path, drift, size);
+ *   spreadIndex is the formation laid out in the spread frame, or -1.
  */
 export function createFormations({ count, name, fontFamily, ending = DEFAULT_ENDING }) {
   const random = createRandom(SEED);
@@ -580,5 +589,7 @@ export function createFormations({ count, name, fontFamily, ending = DEFAULT_END
   const seeds = new Float32Array(count * 4);
   for (let index = 0; index < seeds.length; index += 1) seeds[index] = random();
 
-  return { positions, accents, seeds };
+  const spreadIndex = SPREAD_ENDINGS.has(ending) ? builders.length - 1 : -1;
+
+  return { positions, accents, seeds, spreadIndex };
 }

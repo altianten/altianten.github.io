@@ -24,18 +24,31 @@ uniform float uMorph;
 uniform float uPhase; // position in the loop, 0–2π
 uniform float uChaosFrom;
 uniform float uChaosTo;
-uniform vec2 uScale;   // design units → clip space
-uniform vec2 uOffset;  // clip-space centre of the stage
-uniform vec2 uPointer; // design units
+// Positions are worked out in "field space": CSS pixels from the canvas
+// centre, y up. Formations come in two frames:
+//   stage   design units, fitted into the stage box (uStageCenter, uUnit)
+//   spread  -1…1 across the spread frame (uSpreadCenter, uSpreadHalf)
+uniform float uUnit;          // CSS px per design unit
+uniform vec2 uStageCenter;
+uniform vec2 uSpreadCenter;
+uniform vec2 uSpreadHalf;
+uniform vec2 uHalfViewport;   // half the canvas size, CSS px
+uniform int uSpreadIndex;     // formation in the spread frame, or -1
+uniform vec4 uMaskA;          // rects (min x, min y, max x, max y) over the page copy:
+uniform vec4 uMaskB;          // spread points dim there so the text stays readable
+uniform vec2 uPointer;        // field space
 uniform float uPointerStrength;
 uniform float uPointSize;
 uniform float uPixelRatio;
 
 out float vAccent;
 out float vAlpha;
+out float vFade;
 
 const float STAGGER = 0.35;
 const float PI = 3.14159265;
+const float MASK_SOFTNESS = 32.0; // px
+const float MASK_FADE = 0.16;     // what's left of a point behind the copy
 
 vec2 formation(int index) {
   if (index == 0) return aFormation0;
@@ -53,6 +66,16 @@ float accentWeight(int index) {
   return aAccentB;
 }
 
+vec2 toField(int index, vec2 point) {
+  return index == uSpreadIndex ? uSpreadCenter + point * uSpreadHalf : uStageCenter + point * uUnit;
+}
+
+/** 1 inside the rect, easing to 0 over MASK_SOFTNESS outside it. */
+float insideRect(vec4 rect, vec2 point) {
+  vec2 outside = max(rect.xy - point, point - rect.zw);
+  return 1.0 - smoothstep(0.0, MASK_SOFTNESS, max(outside.x, outside.y));
+}
+
 float easeInOutCubic(float x) {
   return x < 0.5 ? 4.0 * x * x * x : 1.0 - pow(-2.0 * x + 2.0, 3.0) / 2.0;
 }
@@ -63,8 +86,8 @@ void main() {
   float progress = clamp((uMorph - delay) / (1.0 - STAGGER), 0.0, 1.0);
   float eased = easeInOutCubic(progress);
 
-  vec2 from = formation(uFrom);
-  vec2 to = formation(uTo);
+  vec2 from = toField(uFrom, formation(uFrom));
+  vec2 to = toField(uTo, formation(uTo));
   vec2 position = mix(from, to, eased);
 
   // Bend the path sideways mid-flight so the swarm curves instead of sliding.
@@ -74,7 +97,7 @@ void main() {
   // Idle drift: strong for raw data, a gentle breath for ordered shapes.
   // Whole-number frequencies of the loop phase keep the cycle seamless.
   float chaos = mix(uChaosFrom, uChaosTo, eased);
-  float drift = 0.0025 + chaos * 0.028;
+  float drift = (0.0025 + chaos * 0.028) * uUnit;
   position += vec2(
     sin(uPhase * 3.0 + aSeed.z * 6.2832),
     cos(uPhase * 2.0 + aSeed.w * 6.2832)
@@ -83,10 +106,14 @@ void main() {
   // Particles part around the pointer.
   vec2 away = position - uPointer;
   float distance = length(away);
-  float push = uPointerStrength * smoothstep(0.2, 0.0, distance);
-  position += (away / max(distance, 0.0001)) * push * 0.06;
+  float push = uPointerStrength * smoothstep(0.2 * uUnit, 0.0, distance);
+  position += (away / max(distance, 0.0001)) * push * 0.06 * uUnit;
 
-  gl_Position = vec4(position * uScale + uOffset, 0.0, 1.0);
+  gl_Position = vec4(position / uHalfViewport, 0.0, 1.0);
+
+  float spread = mix(float(uFrom == uSpreadIndex), float(uTo == uSpreadIndex), eased);
+  float covered = max(insideRect(uMaskA, position), insideRect(uMaskB, position));
+  vFade = mix(1.0, MASK_FADE, covered * spread);
 
   vAccent = mix(accentWeight(uFrom), accentWeight(uTo), eased);
   vAlpha = 0.55 + aSeed.z * 0.45;
@@ -103,6 +130,7 @@ uniform float uOpacity;
 
 in float vAccent;
 in float vAlpha;
+in float vFade;
 
 out vec4 outColor;
 
@@ -113,7 +141,7 @@ void main() {
   if (coverage <= 0.0) discard;
 
   vec3 color = mix(uInkColor, uAccentColor, vAccent);
-  float alpha = coverage * mix(vAlpha, 1.0, vAccent) * uOpacity;
+  float alpha = coverage * mix(vAlpha, 1.0, vAccent) * uOpacity * vFade;
   outColor = vec4(color * alpha, alpha); // premultiplied
 }
 `;

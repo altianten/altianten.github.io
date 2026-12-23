@@ -41,6 +41,8 @@ WebGL 2 particles (`src/scripts/features/hero-field/`): raw data -> table -> das
 
 The ending is `heroEnding` in `profile.js`: `web`, `app`, `logo`, `growth` or `name`. In dev, `?ending=<name>` overrides it.
 
+`web` is a "spread" ending: on screens 64rem and up it's laid out across the whole hero instead of the stage box, and points behind the hero copy are dimmed so the text stays readable. Below 64rem it stays in the stage.
+
 - `formations.js`: point layouts for each stage
 - `timeline.js`: order and timing
 - `shaders.js`: particle motion

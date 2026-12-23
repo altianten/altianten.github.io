@@ -19,6 +19,9 @@ export const DISPLAY_FONT_FAMILY = '"Funnel Display"';
 const MAX_PIXEL_RATIO = 2;
 const POINTER_LAMBDA = 10;
 
+/** A spread ending fills the whole hero only where there's room beside the copy. */
+const SPREAD_MEDIA = window.matchMedia("(min-width: 64rem)");
+
 /** Scale the particle count with the hero's area: dense on desktop, lighter on phones. */
 export function particleCountFor(width, height) {
   return Math.round(Math.min(16000, Math.max(6000, (width * height) / 90)));
@@ -46,17 +49,26 @@ const onThemeChange = (callback) =>
     attributeFilter: ["data-theme"],
   });
 
-/** Stage rectangle relative to the canvas, in CSS pixels. */
-function measureStage(canvas, stage) {
+/**
+ * Where things are, in CSS px relative to the canvas: the stage box, the
+ * frame a spread ending fills (the whole canvas on wide screens, else the
+ * stage) and the copy it should dim behind.
+ */
+function measureLayout(canvas, stage, masks) {
   const canvasBounds = canvas.getBoundingClientRect();
-  const stageBounds = stage.getBoundingClientRect();
+  const relative = (element) => {
+    const bounds = element.getBoundingClientRect();
+    return { x: bounds.left - canvasBounds.left, y: bounds.top - canvasBounds.top, width: bounds.width, height: bounds.height };
+  };
+  const stageRect = relative(stage);
+  const isSpread = SPREAD_MEDIA.matches;
+
   return {
     canvasWidth: canvasBounds.width,
     canvasHeight: canvasBounds.height,
-    x: stageBounds.left - canvasBounds.left,
-    y: stageBounds.top - canvasBounds.top,
-    width: stageBounds.width,
-    height: stageBounds.height,
+    stage: stageRect,
+    spread: isSpread ? { x: 0, y: 0, width: canvasBounds.width, height: canvasBounds.height } : stageRect,
+    masks: isSpread ? masks.map(relative) : [],
   };
 }
 
@@ -94,7 +106,7 @@ function createCaption(root, ending) {
 
 // Realtime ---------------------------------------------------------------------------
 
-async function startRealtime({ hero, canvas, stage, caption, name, ending }) {
+async function startRealtime({ hero, canvas, stage, masks, caption, name, ending }) {
   await document.fonts.load(`760 100px ${DISPLAY_FONT_FAMILY}`).catch(() => {});
 
   const heroBounds = hero.getBoundingClientRect();
@@ -108,7 +120,7 @@ async function startRealtime({ hero, canvas, stage, caption, name, ending }) {
   const renderer = createParticleRenderer(canvas, formations);
   if (!renderer) return false;
 
-  const pointer = { x: 99, y: 99, strength: 0, targetX: 99, targetY: 99, targetStrength: 0 };
+  const pointer = { x: 1e6, y: 1e6, strength: 0, targetX: 1e6, targetY: 1e6, targetStrength: 0 };
   let elapsed = 0;
   let lastFrame = 0;
   let frameId = 0;
@@ -147,15 +159,16 @@ async function startRealtime({ hero, canvas, stage, caption, name, ending }) {
   };
 
   const layout = () => {
-    const { canvasWidth, canvasHeight, ...stageRect } = measureStage(canvas, stage);
+    const { canvasWidth, canvasHeight, ...rects } = measureLayout(canvas, stage, masks);
     renderer.resize(canvasWidth, canvasHeight, Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
-    renderer.setStage(stageRect);
+    renderer.setLayout(rects);
     if (!frameId) drawStill();
   };
 
   renderer.setColors(readThemeColors());
   layout();
   new ResizeObserver(layout).observe(hero);
+  SPREAD_MEDIA.addEventListener("change", layout);
 
   // Theme switch: recolour immediately (the view transition captures the live canvas).
   onThemeChange(() => {
@@ -167,7 +180,7 @@ async function startRealtime({ hero, canvas, stage, caption, name, ending }) {
   if (window.matchMedia("(pointer: fine)").matches) {
     hero.addEventListener("pointermove", (event) => {
       const canvasBounds = canvas.getBoundingClientRect();
-      const point = renderer.toDesignSpace(event.clientX - canvasBounds.left, event.clientY - canvasBounds.top);
+      const point = renderer.toFieldSpace(event.clientX - canvasBounds.left, event.clientY - canvasBounds.top);
       pointer.targetX = point.x;
       pointer.targetY = point.y;
       pointer.targetStrength = 1;
@@ -198,7 +211,7 @@ async function startRealtime({ hero, canvas, stage, caption, name, ending }) {
 // Still fallback (no WebGL 2) --------------------------------------------------------
 
 /** Draw the final formation once with Canvas 2D, and again on resize or theme change. */
-async function startStill({ hero, canvas, stage, caption, name, ending }) {
+async function startStill({ hero, canvas, stage, masks, caption, name, ending }) {
   await document.fonts.load(`760 100px ${DISPLAY_FONT_FAMILY}`).catch(() => {});
   const context = canvas.getContext("2d");
   if (!context) return;
@@ -207,25 +220,36 @@ async function startStill({ hero, canvas, stage, caption, name, ending }) {
   const endingFormation = HERO_STEPS.at(-1).formation;
   const positions = formations.positions[endingFormation];
   const accents = formations.accents[endingFormation];
+  const isSpread = formations.spreadIndex === endingFormation;
   const toCss = (rgb) => `rgb(${rgb.map((channel) => Math.round(channel * 255)).join(" ")})`;
+  const isCovered = (x, y, rects) =>
+    rects.some((rect) => x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height);
 
   const draw = () => {
-    const { canvasWidth, canvasHeight, ...stageRect } = measureStage(canvas, stage);
+    const { canvasWidth, canvasHeight, stage: stageRect, spread, masks: maskRects } = measureLayout(canvas, stage, masks);
     const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     canvas.width = Math.round(canvasWidth * pixelRatio);
     canvas.height = Math.round(canvasHeight * pixelRatio);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
+    // Design units (stage) or -1…1 (spread) → canvas px.
+    const frame = isSpread ? spread : stageRect;
     const unit = Math.min(stageRect.width / DESIGN_WIDTH, stageRect.height / DESIGN_HEIGHT);
-    const centerX = stageRect.x + stageRect.width / 2;
-    const centerY = stageRect.y + stageRect.height / 2;
+    const scaleX = isSpread ? frame.width / 2 : unit;
+    const scaleY = isSpread ? frame.height / 2 : unit;
+    const centerX = frame.x + frame.width / 2;
+    const centerY = frame.y + frame.height / 2;
     const colors = readThemeColors();
 
     context.clearRect(0, 0, canvasWidth, canvasHeight);
     for (let index = 0; index < accents.length; index += 1) {
+      const x = centerX + positions[index * 2] * scaleX;
+      const y = centerY - positions[index * 2 + 1] * scaleY;
+      context.globalAlpha = isSpread && isCovered(x, y, maskRects) ? 0.16 : 1;
       context.fillStyle = toCss(accents[index] > 0.5 ? colors.accent : colors.ink);
-      context.fillRect(centerX + positions[index * 2] * unit - 1, centerY - positions[index * 2 + 1] * unit - 1, 2, 2);
+      context.fillRect(x - 1, y - 1, 2, 2);
     }
+    context.globalAlpha = 1;
   };
 
   draw();
@@ -238,13 +262,14 @@ async function startStill({ hero, canvas, stage, caption, name, ending }) {
  * @param {{
  *   hero: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
  *   captionRoot: HTMLElement, name: string, ending?: string,
- * }} options
+ *   masks?: HTMLElement[],
+ * }} options  `masks`: page copy a spread ending dims behind (up to two).
  * @returns {Promise<void>} Resolves once the first frame is on screen.
  */
-export async function initHeroField({ hero, canvas, stage, captionRoot, name, ending }) {
+export async function initHeroField({ hero, canvas, stage, captionRoot, name, ending, masks = [] }) {
   const resolvedEnding = resolveEnding(ending);
   const caption = createCaption(captionRoot, resolvedEnding);
-  const options = { hero, stage, caption, name, ending: resolvedEnding };
+  const options = { hero, stage, masks: masks.filter(Boolean).slice(0, 2), caption, name, ending: resolvedEnding };
 
   try {
     if (await startRealtime({ ...options, canvas })) return;
