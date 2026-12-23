@@ -36,6 +36,7 @@ uniform vec2 uHalfViewport;   // half the canvas size, CSS px
 uniform int uSpreadIndex;     // formation in the spread frame, or -1
 uniform vec4 uMaskA;          // rects (min x, min y, max x, max y) over the page copy:
 uniform vec4 uMaskB;          // spread points dim there so the text stays readable
+uniform vec4 uMaskC;
 uniform vec2 uPointer;        // field space
 uniform float uPointerStrength;
 uniform float uPointSize;
@@ -112,7 +113,7 @@ void main() {
   gl_Position = vec4(position / uHalfViewport, 0.0, 1.0);
 
   float spread = mix(float(uFrom == uSpreadIndex), float(uTo == uSpreadIndex), eased);
-  float covered = max(insideRect(uMaskA, position), insideRect(uMaskB, position));
+  float covered = max(max(insideRect(uMaskA, position), insideRect(uMaskB, position)), insideRect(uMaskC, position));
   vFade = mix(1.0, MASK_FADE, covered * spread);
 
   vAccent = mix(accentWeight(uFrom), accentWeight(uTo), eased);

@@ -76,7 +76,7 @@ function boot() {
     captionRoot: select("[data-hero-caption]"),
     name: profile.name,
     ending: profile.heroEnding,
-    masks: [select("[data-hero-copy]"), select("[data-hero-caption]")],
+    masks: [select("[data-hero-copy]"), select("[data-hero-caption]"), select("[data-site-header]")],
   });
 
   // Reveal once fonts are in and the first hero frame is drawn.

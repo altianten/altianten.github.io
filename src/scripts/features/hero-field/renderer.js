@@ -87,7 +87,7 @@ export function createParticleRenderer(canvas, formations) {
 
   const uniformNames = [
     "uFrom", "uTo", "uMorph", "uPhase", "uChaosFrom", "uChaosTo",
-    "uUnit", "uStageCenter", "uSpreadCenter", "uSpreadHalf", "uHalfViewport", "uSpreadIndex", "uMaskA", "uMaskB",
+    "uUnit", "uStageCenter", "uSpreadCenter", "uSpreadHalf", "uHalfViewport", "uSpreadIndex", "uMaskA", "uMaskB", "uMaskC",
     "uPointer", "uPointerStrength", "uPointSize", "uPixelRatio", "uInkColor", "uAccentColor", "uOpacity",
   ];
   const uniforms = Object.fromEntries(uniformNames.map((name) => [name, gl.getUniformLocation(program, name)]));
@@ -130,6 +130,7 @@ export function createParticleRenderer(canvas, formations) {
     gl.uniform2f(uniforms.uHalfViewport, viewport.width / 2, viewport.height / 2);
     maskUniform(uniforms.uMaskA, masks[0]);
     maskUniform(uniforms.uMaskB, masks[1]);
+    maskUniform(uniforms.uMaskC, masks[2]);
   };
 
   return {
@@ -145,7 +146,7 @@ export function createParticleRenderer(canvas, formations) {
 
     /**
      * Rects in CSS px relative to the canvas: the stage box for the formations,
-     * the frame for a spread ending (defaults to the stage), and up to two
+     * the frame for a spread ending (defaults to the stage), and up to three
      * rects over the page copy where a spread ending dims.
      */
     setLayout({ stage, spread = null, masks = [] }) {

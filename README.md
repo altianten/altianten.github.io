@@ -39,9 +39,9 @@ Project screenshots go in `public/work/` (webp, ~16:10, 1600px+), then set `imag
 
 WebGL 2 particles (`src/scripts/features/hero-field/`): raw data -> table -> dashboard -> model -> ending. Motion is computed in the vertex shader; the loop pauses off screen and falls back to a still frame for reduced motion or no WebGL 2.
 
-The ending is `heroEnding` in `profile.js`: `web`, `app`, `logo`, `growth` or `name`. In dev, `?ending=<name>` overrides it.
+The ending is `heroEnding` in `profile.js`: `scatter`, `web`, `app`, `logo`, `growth` or `name`. In dev, `?ending=<name>` overrides it.
 
-`web` is a "spread" ending: on screens 64rem and up it's laid out across the whole hero instead of the stage box, and points behind the hero copy are dimmed so the text stays readable. Below 64rem it stays in the stage.
+`scatter` and `web` are "spread" endings: on screens 64rem and up they use the whole hero instead of the stage box, and points behind the hero copy are dimmed so the text stays readable. Below 64rem `web` stays in the stage; `scatter` keeps spreading. `scatter` forms no shape: each point of the model flies off in its own direction and lands at a random spot.
 
 - `formations.js`: point layouts for each stage
 - `timeline.js`: order and timing

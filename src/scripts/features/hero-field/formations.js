@@ -12,6 +12,7 @@
  *   2 dashboard  a bar chart with a trend line
  *   3 model      a small neural network with one active path
  *   4 ending     one of ENDINGS, chosen in profile.js (`heroEnding`):
+ *                  scatter no shape: the points burst out over the whole hero
  *                  app     a finished app window: sidebar, KPI cards, charts
  *                  web     a live website spread across the whole hero
  *                  logo    the nine-dot mark from the header
@@ -500,6 +501,53 @@ function createWebsite(count, random) {
 }
 
 /**
+ * No shape at all: points scattered at random over the whole spread frame
+ * (-1…1), as if the model burst outwards.
+ *
+ * Targets are spread evenly, then handed out by direction: the previous
+ * formation's points and the targets are both cut into angular sectors around
+ * the centre, and within a sector the innermost point takes the innermost
+ * target. So every point flies away along its own direction, out to all sides,
+ * and nothing crosses the middle.
+ */
+const SCATTER_SECTORS = 72;
+
+function createScatter(count, random, { previous }) {
+  const angleOf = (x, y) => Math.atan2(y, x);
+  const targets = Array.from({ length: count }, () => {
+    const x = (random() * 2 - 1) * 0.97;
+    const y = (random() * 2 - 1) * 0.94;
+    return { x, y, accent: random() < 0.05 ? 1 : 0, angle: angleOf(x, y), radius: Math.hypot(x, y) };
+  });
+
+  // The previous formation is in design units (1.6 × 1): normalise it to the same square.
+  const sources = Array.from({ length: count }, (_, index) => {
+    const x = previous[index].x / (DESIGN_WIDTH / 2);
+    const y = previous[index].y / (DESIGN_HEIGHT / 2);
+    return { index, angle: angleOf(x, y), radius: Math.hypot(x, y) };
+  });
+
+  const byAngle = (a, b) => a.angle - b.angle;
+  const byRadius = (a, b) => a.radius - b.radius;
+  targets.sort(byAngle);
+  sources.sort(byAngle);
+
+  const points = new Array(count);
+  const sectorSize = Math.ceil(count / SCATTER_SECTORS);
+  for (let start = 0; start < count; start += sectorSize) {
+    const sectorTargets = targets.slice(start, start + sectorSize).sort(byRadius);
+    const sectorSources = sources.slice(start, start + sectorSize).sort(byRadius);
+    sectorSources.forEach((source, offset) => {
+      const { x, y, accent } = sectorTargets[offset];
+      points[source.index] = { x, y, accent };
+    });
+  }
+
+  // Indexed like the previous formation, not sorted: the pairing is the point.
+  return points;
+}
+
+/**
  * Rasterise the name with the display font, then sample filled pixels.
  * Needs the font to be loaded first (see createFormations).
  */
@@ -551,7 +599,14 @@ function createName(count, random, { name, fontFamily }) {
 }
 
 /** Builders for the last formation, keyed by `heroEnding` in profile.js. */
-const ENDING_BUILDERS = { app: createApp, web: createWebsite, logo: createLogo, growth: createGrowth, name: createName };
+const ENDING_BUILDERS = {
+  scatter: createScatter,
+  web: createWebsite,
+  app: createApp,
+  logo: createLogo,
+  growth: createGrowth,
+  name: createName,
+};
 
 export const ENDINGS = Object.keys(ENDING_BUILDERS);
 export const DEFAULT_ENDING = "app";
@@ -559,21 +614,30 @@ export const DEFAULT_ENDING = "app";
 /**
  * Endings laid out in the spread frame (-1…1 over the frame the page gives
  * the renderer, usually the whole hero) instead of the stage's design box.
+ * `narrow`: whether it still spreads on narrow screens, where the copy sits
+ * under the stage. A shapeless scatter can; a layout like `web` can't.
  */
-const SPREAD_ENDINGS = new Set(["web"]);
+const SPREAD_ENDINGS = { scatter: { narrow: true }, web: { narrow: false } };
 
 /**
  * @param {{ count: number, name: string, fontFamily: string, ending?: string }} options
- * @returns {{ positions: Float32Array[], accents: Float32Array[], seeds: Float32Array, spreadIndex: number }}
+ * @returns {{
+ *   positions: Float32Array[], accents: Float32Array[], seeds: Float32Array,
+ *   spreadIndex: number, spreadsOnNarrow: boolean,
+ * }}
  *   positions[f] holds x,y pairs for formation f; accents[f] one value per point;
  *   seeds holds four random values per point (timing, path, drift, size);
- *   spreadIndex is the formation laid out in the spread frame, or -1.
+ *   spreadIndex is the formation laid out in the spread frame, or -1;
+ *   spreadsOnNarrow says whether it spreads on narrow screens too.
  */
 export function createFormations({ count, name, fontFamily, ending = DEFAULT_ENDING }) {
   const random = createRandom(SEED);
   const builders = [createRawData, createTable, createDashboard, createModel, ENDING_BUILDERS[ending] ?? createApp];
 
-  const formations = builders.map((build) => build(count, random, { name, fontFamily }));
+  const formations = [];
+  builders.forEach((build) => {
+    formations.push(build(count, random, { name, fontFamily, previous: formations.at(-1) }));
+  });
 
   const positions = formations.map((points) => {
     const array = new Float32Array(count * 2);
@@ -589,7 +653,8 @@ export function createFormations({ count, name, fontFamily, ending = DEFAULT_END
   const seeds = new Float32Array(count * 4);
   for (let index = 0; index < seeds.length; index += 1) seeds[index] = random();
 
-  const spreadIndex = SPREAD_ENDINGS.has(ending) ? builders.length - 1 : -1;
+  const spread = Object.hasOwn(SPREAD_ENDINGS, ending) ? SPREAD_ENDINGS[ending] : null;
+  const spreadIndex = spread ? builders.length - 1 : -1;
 
-  return { positions, accents, seeds, spreadIndex };
+  return { positions, accents, seeds, spreadIndex, spreadsOnNarrow: Boolean(spread?.narrow) };
 }
