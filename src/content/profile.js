@@ -11,8 +11,8 @@ export const profile = {
   initials: "",
 
   role: {
-    en: "Web developer and AI engineer",
-    id: "Web developer dan AI engineer",
+    en: "Full-stack data analyst",
+    id: "Full-stack data analyst",
   },
 
   location: {
@@ -62,11 +62,11 @@ export const profile = {
 
   bio: {
     en: [
-      "I'm Altian, a web developer who also builds AI and data tools. Most of my projects start with people stuck on spreadsheets and manual work, and end with a website, dashboard or model they actually rely on.",
+      "I'm Altian, a full-stack data analyst who also builds dashboards, AI tools and websites. Most of my projects start with people stuck on spreadsheets and manual work, and end with a website, dashboard or model they actually rely on.",
       "I've worked with a university, a vocational school, small businesses and a village tourism community. I care about the parts nobody sees at first glance: clean data, honest numbers, and code that's easy to pick up later.",
     ],
     id: [
-      "Aku Altian, web developer yang juga membangun tools AI dan data. Kebanyakan proyekku berawal dari orang-orang yang terjebak spreadsheet dan kerja manual, lalu berakhir jadi website, dashboard, atau model yang benar-benar mereka andalkan.",
+      "Aku Altian, full-stack data analyst yang juga membangun dashboard, tools AI, dan website. Kebanyakan proyekku berawal dari orang-orang yang terjebak spreadsheet dan kerja manual, lalu berakhir jadi website, dashboard, atau model yang benar-benar mereka andalkan.",
       "Aku pernah bekerja dengan universitas, SMK, UMKM, sampai komunitas desa wisata. Yang paling kuperhatikan justru bagian yang jarang terlihat: data yang bersih, angka yang jujur, dan kode yang gampang dilanjutkan orang lain.",
     ],
   },

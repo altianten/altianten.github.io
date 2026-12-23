@@ -4,9 +4,9 @@
  */
 export const id = {
   meta: {
-    title: "{name}, web developer dan AI engineer",
+    title: "{name}, full-stack data analyst",
     description:
-      "Portfolio {name}, web developer dan AI engineer. Website, dashboard, machine learning, dan proyek LLM, lengkap dengan cerita di balik tiap proyek.",
+      "Portfolio {name}, full-stack data analyst. Analisis data, dashboard, machine learning, tools AI, dan website, lengkap dengan cerita di balik tiap proyek.",
   },
   a11y: {
     skipToContent: "Langsung ke konten",
@@ -27,7 +27,7 @@ export const id = {
   },
   hero: {
     title: "Dari data berantakan jadi sistem yang dipakai setiap hari.",
-    lede: "Aku membangun website, dashboard, dan tools AI untuk sekolah, UMKM, dan tim.",
+    lede: "Aku menganalisis data dan membangun kelanjutannya: dashboard, tools AI, dan website untuk sekolah, UMKM, dan tim.",
     ctaWork: "Lihat karya",
     ctaContact: "Hubungi aku",
     anywhere: "Di mana saja",

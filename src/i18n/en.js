@@ -4,9 +4,9 @@
  */
 export const en = {
   meta: {
-    title: "{name}, web developer and AI engineer",
+    title: "{name}, full-stack data analyst",
     description:
-      "Portfolio of {name}, a web developer and AI engineer. Websites, dashboards, machine learning and LLM projects, with the story behind each one.",
+      "Portfolio of {name}, a full-stack data analyst. Data analysis, dashboards, machine learning, AI tools and websites, with the story behind each one.",
   },
   a11y: {
     skipToContent: "Skip to content",
@@ -27,7 +27,7 @@ export const en = {
   },
   hero: {
     title: "From messy data to systems people use every day.",
-    lede: "I build websites, dashboards and AI tools for schools, small businesses and teams.",
+    lede: "I analyse data and build what comes after it: dashboards, AI tools and websites for schools, small businesses and teams.",
     ctaWork: "See the work",
     ctaContact: "Get in touch",
     anywhere: "Anywhere",
