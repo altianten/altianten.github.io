@@ -75,6 +75,7 @@ function boot() {
     stage: select("[data-hero-stage]"),
     captionRoot: select("[data-hero-caption]"),
     name: profile.name,
+    ending: profile.heroEnding,
   });
 
   // Reveal once fonts are in and the first hero frame is drawn.

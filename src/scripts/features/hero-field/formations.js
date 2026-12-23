@@ -11,7 +11,12 @@
  *   1 table      a spreadsheet: cells, values, grid lines
  *   2 dashboard  a bar chart with a trend line
  *   3 model      a small neural network with one active path
- *   4 name       the owner's name, set in the display face, in the accent colour
+ *   4 ending     one of ENDINGS, chosen in profile.js (`heroEnding`):
+ *                  app     a finished app window: sidebar, KPI cards, charts
+ *                  web     a live website whose hero shows the rising trend
+ *                  logo    the nine-dot mark from the header
+ *                  growth  a rising trend line with the area beneath it
+ *                  name    the owner's name, set in the display face
  */
 import { createRandom, gaussian } from "../../core/random.js";
 
@@ -57,6 +62,24 @@ const disc = (cx, cy, radius, { accent = 0, density = 1 } = {}) => ({
   weight: Math.PI * radius * radius * density,
 });
 
+const ring = (cx, cy, radius, { accent = 0, thickness = 0.006, density = 1 } = {}) => ({
+  kind: "ring",
+  cx,
+  cy,
+  radius,
+  thickness,
+  accent,
+  weight: 2 * Math.PI * radius * thickness * density,
+});
+
+/** The four sides of a rectangle as lines. */
+const outline = (x0, y0, x1, y1, options) => [
+  line(x0, y0, x1, y0, options),
+  line(x1, y0, x1, y1, options),
+  line(x1, y1, x0, y1, options),
+  line(x0, y1, x0, y0, options),
+];
+
 function samplePrimitive(primitive, random) {
   switch (primitive.kind) {
     case "rect":
@@ -78,6 +101,11 @@ function samplePrimitive(primitive, random) {
     case "disc": {
       const angle = random() * Math.PI * 2;
       const distance = Math.sqrt(random()) * primitive.radius;
+      return [primitive.cx + Math.cos(angle) * distance, primitive.cy + Math.sin(angle) * distance];
+    }
+    case "ring": {
+      const angle = random() * Math.PI * 2;
+      const distance = primitive.radius + (random() - 0.5) * primitive.thickness;
       return [primitive.cx + Math.cos(angle) * distance, primitive.cy + Math.sin(angle) * distance];
     }
     default:
@@ -266,6 +294,209 @@ function createModel(count, random) {
   return pointsFromPrimitives(primitives, count, random);
 }
 
+// Endings ----------------------------------------------------------------------------
+
+/** A finished app: window chrome, a sidebar menu, three KPI cards, a bar chart and a line chart. */
+function createApp(count, random) {
+  const left = -0.68;
+  const right = 0.68;
+  const top = 0.44;
+  const bottom = -0.44;
+  const titleBar = 0.36;
+  const sidebar = -0.42;
+  const frame = { thickness: 0.004, density: 1.6 };
+  const primitives = [
+    ...outline(left, bottom, right, top, frame),
+    line(left, titleBar, right, titleBar, frame),
+    line(sidebar, titleBar, sidebar, bottom, frame),
+  ];
+
+  // Window controls and the address bar.
+  [0, 1, 2].forEach((index) => primitives.push(disc(left + 0.05 + index * 0.045, 0.4, 0.013, { density: 3 })));
+  primitives.push(rect(-0.4, 0.394, 0.12, 0.406, { density: 1.2 }));
+
+  // Sidebar menu, one item active.
+  [0.28, 0.2, 0.12, 0.04, -0.04].forEach((y, index) => {
+    const width = [0.18, 0.14, 0.16, 0.12, 0.15][index];
+    primitives.push(rect(left + 0.06, y - 0.009, left + 0.06 + width, y + 0.009, { accent: index === 1 ? 1 : 0, density: 1.4 }));
+  });
+
+  // KPI cards: an outline, a big value and a small label each.
+  const cardTop = 0.29;
+  const cardBottom = 0.1;
+  const cardWidth = 0.3;
+  [0, 1, 2].forEach((index) => {
+    const x0 = sidebar + 0.06 + index * (cardWidth + 0.04);
+    primitives.push(...outline(x0, cardBottom, x0 + cardWidth, cardTop, { thickness: 0.003, density: 1.2 }));
+    primitives.push(rect(x0 + 0.03, 0.18, x0 + 0.03 + [0.14, 0.18, 0.12][index], 0.235, { accent: index === 0 ? 1 : 0 }));
+    primitives.push(rect(x0 + 0.03, 0.135, x0 + 0.2, 0.147, { density: 0.8 }));
+  });
+
+  // Bar chart.
+  const bars = [0.32, 0.5, 0.42, 0.66, 0.58, 0.8, 0.7, 0.92];
+  const barsLeft = sidebar + 0.06;
+  const barsRight = 0.12;
+  const chartBottom = -0.38;
+  const chartHeight = 0.36;
+  const slot = (barsRight - barsLeft) / bars.length;
+  bars.forEach((value, index) => {
+    const x0 = barsLeft + index * slot + slot * 0.2;
+    primitives.push(rect(x0, chartBottom, x0 + slot * 0.6, chartBottom + value * chartHeight));
+  });
+
+  // Line chart, drawn in the accent colour.
+  const trend = [0.3, 0.42, 0.36, 0.55, 0.5, 0.68, 0.78, 0.74, 0.92];
+  const lineLeft = 0.2;
+  const lineRight = 0.62;
+  primitives.push(line(lineLeft, chartBottom, lineRight, chartBottom, { thickness: 0.003, density: 1.2 }));
+  for (let index = 0; index < trend.length - 1; index += 1) {
+    const step = (lineRight - lineLeft) / (trend.length - 1);
+    primitives.push(
+      line(
+        lineLeft + index * step,
+        chartBottom + 0.02 + trend[index] * (chartHeight - 0.02),
+        lineLeft + (index + 1) * step,
+        chartBottom + 0.02 + trend[index + 1] * (chartHeight - 0.02),
+        { thickness: 0.007, accent: 1, density: 3 },
+      ),
+    );
+  }
+
+  return pointsFromPrimitives(primitives, count, random);
+}
+
+/**
+ * The nine-dot mark from the header and favicon: a 3 × 3 grid where six dots
+ * are filled (a rising staircase) and the top-right one is the accent.
+ * The three empty places are drawn as rings, like the empty dots in the site's charts.
+ */
+function createLogo(count, random) {
+  const spacing = 0.27;
+  const radius = 0.09;
+  const filled = [
+    [false, false, true],
+    [false, true, true],
+    [true, true, true],
+  ];
+  const primitives = [];
+
+  filled.forEach((row, rowIndex) => {
+    row.forEach((isFilled, columnIndex) => {
+      const x = (columnIndex - 1) * spacing;
+      const y = (1 - rowIndex) * spacing;
+      const isAccent = rowIndex === 0 && columnIndex === 2;
+      primitives.push(
+        isFilled
+          ? disc(x, y, radius, { accent: isAccent ? 1 : 0 })
+          : ring(x, y, radius - 0.006, { thickness: 0.008, density: 1.6 }),
+      );
+    });
+  });
+
+  return pointsFromPrimitives(primitives, count, random);
+}
+
+const GROWTH_VALUES = [0.18, 0.24, 0.2, 0.3, 0.27, 0.38, 0.35, 0.48, 0.56, 0.52, 0.66, 0.8, 0.94];
+
+/**
+ * A trend that dips, recovers and climbs, inside the given box: axes, faint
+ * gridlines, a lightly filled area, and the final climb in the accent colour.
+ */
+function growthPrimitives({ left, right, baseline, height, scale = 1, axes = true }) {
+  const values = GROWTH_VALUES;
+  const step = (right - left) / (values.length - 1);
+  const pointAt = (index) => [left + index * step, baseline + values[index] * height];
+  const lastIndex = values.length - 1;
+  const primitives = [];
+
+  if (axes) {
+    primitives.push(
+      line(left - 0.03, baseline, right + 0.05, baseline, { thickness: 0.003, density: 2 }),
+      line(left - 0.03, baseline, left - 0.03, baseline + height + 0.04, { thickness: 0.003, density: 2 }),
+    );
+  }
+
+  [0.25, 0.5, 0.75].forEach((fraction) => {
+    const y = baseline + fraction * height;
+    primitives.push(line(left, y, right, y, { thickness: 0.002, density: 0.6 }));
+  });
+
+  // Area under the curve, as thin vertical strips.
+  const strips = 60;
+  for (let strip = 0; strip < strips; strip += 1) {
+    const position = (strip / strips) * lastIndex;
+    const index = Math.min(Math.floor(position), lastIndex - 1);
+    const t = position - index;
+    const value = values[index] + (values[index + 1] - values[index]) * t;
+    const x0 = left + (strip / strips) * (right - left);
+    const top = baseline + value * height - 0.03 * scale;
+    if (top > baseline) primitives.push(rect(x0, baseline, x0 + (right - left) / strips, top, { density: 0.07 }));
+  }
+
+  for (let index = 0; index < lastIndex; index += 1) {
+    const [ax, ay] = pointAt(index);
+    const [bx, by] = pointAt(index + 1);
+    const isFinalClimb = index >= lastIndex - 3;
+    primitives.push(line(ax, ay, bx, by, { thickness: 0.009 * scale, accent: isFinalClimb ? 1 : 0, density: 3 }));
+  }
+
+  const [endX, endY] = pointAt(lastIndex);
+  primitives.push(disc(endX, endY, 0.03 * scale, { accent: 1, density: 1.4 }));
+  primitives.push(ring(endX, endY, 0.06 * scale, { accent: 1, thickness: 0.004, density: 1.6 }));
+
+  return primitives;
+}
+
+/** A rising trend line: the result in numbers. */
+function createGrowth(count, random) {
+  return pointsFromPrimitives(growthPrimitives({ left: -0.66, right: 0.66, baseline: -0.4, height: 0.8 }), count, random);
+}
+
+/**
+ * A live website: a browser window with a landing page (nav, headline, buttons,
+ * feature cards) whose hero shows the rising trend: the result on the web.
+ */
+function createWebsite(count, random) {
+  const left = -0.7;
+  const right = 0.7;
+  const top = 0.45;
+  const bottom = -0.45;
+  const titleBar = 0.37;
+  const frame = { thickness: 0.004, density: 1.6 };
+  const text = (x0, y, width, half = 0.008, options = {}) => rect(x0, y - half, x0 + width, y + half, options);
+  const primitives = [...outline(left, bottom, right, top, frame), line(left, titleBar, right, titleBar, frame)];
+
+  // Browser chrome: window controls and an address bar with a padlock.
+  [0, 1, 2].forEach((index) => primitives.push(disc(left + 0.05 + index * 0.045, 0.41, 0.013, { density: 3 })));
+  primitives.push(...outline(-0.3, 0.392, 0.3, 0.428, { thickness: 0.003, density: 1.2 }));
+  primitives.push(disc(-0.27, 0.41, 0.008, { accent: 1, density: 3 }), text(-0.25, 0.41, 0.2, 0.005));
+
+  // Site nav: logo, three links, a call-to-action.
+  primitives.push(disc(-0.63, 0.3, 0.016, { accent: 1, density: 2 }), text(-0.6, 0.3, 0.1));
+  [0.14, 0.26, 0.38].forEach((x) => primitives.push(text(x, 0.3, 0.08, 0.006)));
+  primitives.push(rect(0.5, 0.28, 0.64, 0.32, { accent: 1 }));
+
+  // Hero copy: headline, two lines of text, two buttons.
+  [0.17, 0.09].forEach((y, index) => primitives.push(text(-0.63, y, [0.52, 0.4][index], 0.024, { density: 1.2 })));
+  [0, -0.04].forEach((y, index) => primitives.push(text(-0.63, y, [0.46, 0.34][index], 0.006, { density: 0.9 })));
+  primitives.push(rect(-0.63, -0.15, -0.45, -0.1, { accent: 1 }));
+  primitives.push(...outline(-0.42, -0.15, -0.25, -0.1, { thickness: 0.003, density: 1.4 }));
+
+  // Hero visual: the rising trend.
+  primitives.push(...growthPrimitives({ left: 0.02, right: 0.58, baseline: -0.17, height: 0.4, scale: 0.75, axes: false }));
+  primitives.push(line(0.0, -0.17, 0.64, -0.17, { thickness: 0.003, density: 2 }));
+
+  // Three feature cards below the fold.
+  [0, 1, 2].forEach((index) => {
+    const x0 = -0.63 + index * 0.43;
+    primitives.push(...outline(x0, -0.4, x0 + 0.39, -0.24, { thickness: 0.003, density: 1.1 }));
+    primitives.push(disc(x0 + 0.05, -0.29, 0.014, { density: 2 }));
+    primitives.push(text(x0 + 0.03, -0.34, 0.22, 0.006), text(x0 + 0.03, -0.37, 0.15, 0.006, { density: 0.8 }));
+  });
+
+  return pointsFromPrimitives(primitives, count, random);
+}
+
 /**
  * Rasterise the name with the display font, then sample filled pixels.
  * Needs the font to be loaded first (see createFormations).
@@ -317,15 +548,21 @@ function createName(count, random, { name, fontFamily }) {
   return points.sort((a, b) => a.order - b.order);
 }
 
+/** Builders for the last formation, keyed by `heroEnding` in profile.js. */
+const ENDING_BUILDERS = { app: createApp, web: createWebsite, logo: createLogo, growth: createGrowth, name: createName };
+
+export const ENDINGS = Object.keys(ENDING_BUILDERS);
+export const DEFAULT_ENDING = "app";
+
 /**
- * @param {{ count: number, name: string, fontFamily: string }} options
+ * @param {{ count: number, name: string, fontFamily: string, ending?: string }} options
  * @returns {{ positions: Float32Array[], accents: Float32Array[], seeds: Float32Array }}
  *   positions[f] holds x,y pairs for formation f; accents[f] one value per point;
  *   seeds holds four random values per point (timing, path, drift, size).
  */
-export function createFormations({ count, name, fontFamily }) {
+export function createFormations({ count, name, fontFamily, ending = DEFAULT_ENDING }) {
   const random = createRandom(SEED);
-  const builders = [createRawData, createTable, createDashboard, createModel, createName];
+  const builders = [createRawData, createTable, createDashboard, createModel, ENDING_BUILDERS[ending] ?? createApp];
 
   const formations = builders.map((build) => build(count, random, { name, fontFamily }));
 

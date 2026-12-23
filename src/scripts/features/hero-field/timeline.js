@@ -13,15 +13,15 @@ export const HERO_STEPS = [
   { key: "table", formation: 1, hold: 2.2, chaos: 0 },
   { key: "dashboard", formation: 2, hold: 2.2, chaos: 0 },
   { key: "model", formation: 3, hold: 2.2, chaos: 0.15 },
-  { key: "name", formation: 4, hold: 2.8, chaos: 0 },
+  { key: "ending", formation: 4, hold: 2.8, chaos: 0 },
 ];
 
 export const MORPH_SECONDS = 1.7;
 
 export const CYCLE_SECONDS = HERO_STEPS.reduce((sum, step) => sum + step.hold + MORPH_SECONDS, 0);
 
-/** Time (s) at which the name is fully formed: used for the reduced-motion still. */
-export const NAME_STILL_SECONDS = HERO_STEPS.slice(0, 4).reduce((sum, step) => sum + step.hold + MORPH_SECONDS, 0) + 0.5;
+/** Time (s) at which the final formation is fully formed: used for the reduced-motion still. */
+export const ENDING_STILL_SECONDS = HERO_STEPS.slice(0, 4).reduce((sum, step) => sum + step.hold + MORPH_SECONDS, 0) + 0.5;
 
 /**
  * @param {number} seconds  Any time; wrapped into the cycle.

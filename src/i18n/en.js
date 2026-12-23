@@ -35,6 +35,12 @@ export const en = {
       table: "Clean table",
       dashboard: "Dashboard",
       model: "Model",
+    },
+    endings: {
+      app: "In use",
+      web: "Live",
+      logo: "Shipped",
+      growth: "Impact",
       name: "Shipped",
     },
   },

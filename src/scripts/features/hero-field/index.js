@@ -1,6 +1,7 @@
 /**
  * Hero animation: thousands of data points that keep re-forming as raw data,
- * a table, a dashboard, a model, and finally the owner's name.
+ * a table, a dashboard, a model, and finally the ending chosen in profile.js
+ * (a finished app by default; see ENDINGS in formations.js).
  *
  * Drawn live with WebGL 2, so it stays sharp at any size, runs at the
  * display's refresh rate and reacts to the pointer. Devices without WebGL 2
@@ -9,9 +10,9 @@
 import { select } from "../../core/dom.js";
 import { damp, prefersReducedMotion } from "../../core/motion.js";
 import { onLanguageChange, t } from "../i18n.js";
-import { DESIGN_HEIGHT, DESIGN_WIDTH, createFormations } from "./formations.js";
+import { DEFAULT_ENDING, DESIGN_HEIGHT, DESIGN_WIDTH, ENDINGS, createFormations } from "./formations.js";
 import { createParticleRenderer } from "./renderer.js";
-import { HERO_STEPS, NAME_STILL_SECONDS, getTimelineState } from "./timeline.js";
+import { ENDING_STILL_SECONDS, HERO_STEPS, getTimelineState } from "./timeline.js";
 
 export const DISPLAY_FONT_FAMILY = '"Funnel Display"';
 
@@ -59,9 +60,16 @@ function measureStage(canvas, stage) {
   };
 }
 
+/** The ending from profile.js; in dev, `?ending=` in the URL overrides it for quick comparison. */
+function resolveEnding(ending) {
+  const override = import.meta.env.DEV ? new URLSearchParams(location.search).get("ending") : null;
+  const chosen = override ?? ending;
+  return ENDINGS.includes(chosen) ? chosen : DEFAULT_ENDING;
+}
+
 // Caption -------------------------------------------------------------------------
 
-function createCaption(root) {
+function createCaption(root, ending) {
   const number = select("[data-hero-step-number]", root);
   const label = select("[data-hero-step-label]", root);
   const progress = select("[data-hero-step-progress]", root);
@@ -70,7 +78,8 @@ function createCaption(root) {
   const showStep = (stepIndex) => {
     shownStep = stepIndex;
     number.textContent = String(stepIndex + 1).padStart(2, "0");
-    label.textContent = t(`hero.steps.${HERO_STEPS[stepIndex].key}`);
+    const { key } = HERO_STEPS[stepIndex];
+    label.textContent = t(key === "ending" ? `hero.endings.${ending}` : `hero.steps.${key}`);
   };
 
   onLanguageChange(() => shownStep >= 0 && showStep(shownStep));
@@ -85,13 +94,14 @@ function createCaption(root) {
 
 // Realtime ---------------------------------------------------------------------------
 
-async function startRealtime({ hero, canvas, stage, caption, name }) {
+async function startRealtime({ hero, canvas, stage, caption, name, ending }) {
   await document.fonts.load(`760 100px ${DISPLAY_FONT_FAMILY}`).catch(() => {});
 
   const heroBounds = hero.getBoundingClientRect();
   const formations = createFormations({
     count: particleCountFor(heroBounds.width, heroBounds.height),
     name,
+    ending,
     fontFamily: DISPLAY_FONT_FAMILY,
   });
 
@@ -114,7 +124,7 @@ async function startRealtime({ hero, canvas, stage, caption, name }) {
     caption.update(state);
   };
 
-  const drawStill = () => draw(prefersReducedMotion() ? NAME_STILL_SECONDS : elapsed);
+  const drawStill = () => draw(prefersReducedMotion() ? ENDING_STILL_SECONDS : elapsed);
 
   const tick = (now) => {
     const deltaMs = Math.min(now - lastFrame, 100);
@@ -188,15 +198,15 @@ async function startRealtime({ hero, canvas, stage, caption, name }) {
 // Still fallback (no WebGL 2) --------------------------------------------------------
 
 /** Draw the final formation once with Canvas 2D, and again on resize or theme change. */
-async function startStill({ hero, canvas, stage, caption, name }) {
+async function startStill({ hero, canvas, stage, caption, name, ending }) {
   await document.fonts.load(`760 100px ${DISPLAY_FONT_FAMILY}`).catch(() => {});
   const context = canvas.getContext("2d");
   if (!context) return;
 
-  const formations = createFormations({ count: 6000, name, fontFamily: DISPLAY_FONT_FAMILY });
-  const nameFormation = HERO_STEPS.at(-1).formation;
-  const positions = formations.positions[nameFormation];
-  const accents = formations.accents[nameFormation];
+  const formations = createFormations({ count: 6000, name, ending, fontFamily: DISPLAY_FONT_FAMILY });
+  const endingFormation = HERO_STEPS.at(-1).formation;
+  const positions = formations.positions[endingFormation];
+  const accents = formations.accents[endingFormation];
   const toCss = (rgb) => `rgb(${rgb.map((channel) => Math.round(channel * 255)).join(" ")})`;
 
   const draw = () => {
@@ -219,7 +229,7 @@ async function startStill({ hero, canvas, stage, caption, name }) {
   };
 
   draw();
-  caption.update(getTimelineState(NAME_STILL_SECONDS));
+  caption.update(getTimelineState(ENDING_STILL_SECONDS));
   new ResizeObserver(draw).observe(hero);
   onThemeChange(draw);
 }
@@ -227,15 +237,17 @@ async function startStill({ hero, canvas, stage, caption, name }) {
 /**
  * @param {{
  *   hero: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
- *   captionRoot: HTMLElement, name: string,
+ *   captionRoot: HTMLElement, name: string, ending?: string,
  * }} options
  * @returns {Promise<void>} Resolves once the first frame is on screen.
  */
-export async function initHeroField({ hero, canvas, stage, captionRoot, name }) {
-  const caption = createCaption(captionRoot);
+export async function initHeroField({ hero, canvas, stage, captionRoot, name, ending }) {
+  const resolvedEnding = resolveEnding(ending);
+  const caption = createCaption(captionRoot, resolvedEnding);
+  const options = { hero, stage, caption, name, ending: resolvedEnding };
 
   try {
-    if (await startRealtime({ hero, canvas, stage, caption, name })) return;
+    if (await startRealtime({ ...options, canvas })) return;
   } catch (error) {
     console.warn("WebGL hero unavailable, showing a still instead.", error);
   }
@@ -243,5 +255,5 @@ export async function initHeroField({ hero, canvas, stage, captionRoot, name }) 
   // A canvas that failed to give a WebGL context can't give a 2D one: swap it.
   const stillCanvas = canvas.cloneNode(false);
   canvas.replaceWith(stillCanvas);
-  await startStill({ hero, canvas: stillCanvas, stage, caption, name });
+  await startStill({ ...options, canvas: stillCanvas });
 }

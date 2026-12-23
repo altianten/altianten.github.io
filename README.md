@@ -50,13 +50,31 @@ Jalankan lagi setiap kali profil, proyek, atau skill berubah. Kalau browser tida
 
 Judul, deskripsi, dan tag pratinjau ditulis statis di `index.html`, karena aplikasi chat dan media sosial tidak menjalankan JavaScript. Setelah situs online, isi `VITE_SITE_URL` di `.env` (misalnya `https://altian.dev`), lalu jalankan `npm run assets` dan `npm run build` lagi, supaya gambar pratinjau memakai alamat lengkap dan alamat situs ikut tercetak di CV.
 
+## Deploy
+
+Situs tayang di **https://altianten.github.io**. Setiap push ke branch `main` menjalankan `.github/workflows/deploy.yml`: GitHub Actions menjalankan `npm ci` dan `npm run build`, lalu mempublikasikan folder `dist/` ke GitHub Pages. Prosesnya sekitar satu sampai dua menit, dan statusnya bisa dilihat di tab **Actions** repo.
+
+Jadi alurnya cukup: ubah isi, cek dengan `npm run dev`, jalankan `npm run assets` kalau profil, proyek, atau skill berubah, lalu commit dan push.
+
+Pengaturan sekali saja (sudah dilakukan): **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
 ## Animasi beranda
 
-Animasi di beranda menceritakan cara kerjamu: ribuan titik data yang awalnya berserakan menyusun diri jadi tabel, dashboard, model, lalu namamu. Semuanya digambar langsung oleh browser dengan WebGL 2, jadi tetap tajam di resolusi berapa pun, mengikuti refresh rate layar (60/90/120 Hz), dan bereaksi ke kursor. Di perangkat yang tidak mendukung WebGL 2 (jarang), pengunjung melihat gambar diam berupa namamu.
+Animasi di beranda menceritakan cara kerjamu: ribuan titik data yang awalnya berserakan menyusun diri jadi tabel, dashboard, model, lalu bentuk penutup. Semuanya digambar langsung oleh browser dengan WebGL 2, jadi tetap tajam di resolusi berapa pun, mengikuti refresh rate layar (60/90/120 Hz), dan bereaksi ke kursor. Di perangkat yang tidak mendukung WebGL 2 (jarang), pengunjung melihat gambar diam dari bentuk penutup itu.
+
+**Bentuk penutup** diatur lewat `heroEnding` di `src/content/profile.js`:
+
+- `web`: situs yang sudah online, dengan kurva naik di bagian hero-nya: hasil web dan hasil data dalam satu gambar. Ini yang dipakai sekarang.
+- `app`: jendela aplikasi yang sudah jadi (menu, kartu angka, grafik).
+- `logo`: tanda sembilan titik dari header.
+- `growth`: kurva yang naik, dengan ujung berwarna aksen.
+- `name`: namamu, ditulis dengan partikel.
+
+Saat `npm run dev`, tambahkan `?ending=web` (atau `app`, `logo`, `growth`, `name`) di URL untuk mencoba tanpa mengubah file.
 
 **Mengubah animasinya.**
 
-- `hero-field/formations.js`: bentuk tiap tahap (data acak, tabel, grafik, jaringan, nama)
+- `hero-field/formations.js`: bentuk tiap tahap (data acak, tabel, grafik, jaringan, dan keempat bentuk penutup)
 - `hero-field/timeline.js`: urutan dan durasi tiap tahap
 - `hero-field/shaders.js`: gerakan partikel di GPU
 - Warna partikel ada di `tokens.css`: `--color-field-ink` dan `--color-field-accent`

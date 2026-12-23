@@ -35,6 +35,12 @@ export const id = {
       table: "Tabel rapi",
       dashboard: "Dashboard",
       model: "Model",
+    },
+    endings: {
+      app: "Dipakai",
+      web: "Online",
+      logo: "Jadi",
+      growth: "Hasilnya",
       name: "Jadi",
     },
   },

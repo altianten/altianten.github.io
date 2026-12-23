@@ -49,6 +49,15 @@ export const profile = {
   // this file, projects.js and skills.js. Set to null to hide the CV link.
   cv: { en: "cv/altian-cv-en.pdf", id: "cv/altian-cv-id.pdf" },
 
+  // What the hero animation turns into at the end of its loop:
+  //   "app"    a finished app window (sidebar, KPI cards, charts)
+  //   "web"    a live website whose hero shows a rising trend
+  //   "logo"   the nine-dot mark from the header
+  //   "growth" a rising trend line
+  //   "name"   the name above, written in particles
+  // In dev, add ?ending=logo (etc.) to the URL to try one without editing this.
+  heroEnding: "web",
+
   bio: {
     en: [
       "I'm Altian, a web developer who also builds AI and data tools. Most of my projects start with people stuck on spreadsheets and manual work, and end with a website, dashboard or model they actually rely on.",
