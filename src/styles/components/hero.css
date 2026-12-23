@@ -1,0 +1,246 @@
+/* ==========================================================================
+   Hero
+   The canvas covers the whole hero; the particle formations are fitted into
+   .hero__stage (features/hero-field reads its position), so the layout of
+   the animation is controlled here, in CSS.
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  min-height: max(100svh, 42rem);
+  overflow: clip;
+}
+
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: var(--column-gap);
+  row-gap: var(--space-lg);
+  min-height: inherit;
+  padding-top: calc(var(--header-height) + var(--space-lg));
+  padding-bottom: var(--space-xl);
+  /* Let the pointer reach the canvas through empty parts of the layout. */
+  pointer-events: none;
+}
+
+.hero__inner > * {
+  pointer-events: auto;
+}
+
+.hero__stage {
+  position: relative;
+  grid-column: 6 / -1;
+  grid-row: 1 / -1;
+  min-height: 18rem;
+  margin-bottom: var(--space-2xl);
+  pointer-events: none;
+}
+
+/* Copy ---------------------------------------------------------------------------- */
+
+.hero__copy {
+  grid-column: 1 / span 5;
+  grid-row: 1 / -1;
+  align-self: end;
+}
+
+.hero__byline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-bottom: var(--space-md);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.hero__name {
+  font-weight: 700;
+}
+
+.hero__role {
+  color: var(--color-ink-muted);
+}
+
+.hero__title {
+  max-width: 15ch;
+  font-size: clamp(2.25rem, 1.1rem + 3.1vw, 4.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.hero__lede {
+  max-width: 40ch;
+  margin-top: var(--space-md);
+  font-size: var(--text-md);
+  line-height: 1.45;
+  color: var(--color-ink-muted);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
+
+/* Caption: which step of the animation is on screen. ------------------------------ */
+
+.hero__caption {
+  grid-column: 9 / -1;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  width: min(100%, 17rem);
+}
+
+.hero__step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  margin-bottom: var(--space-2xs);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__step-number {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.hero__step-total {
+  color: var(--color-ink-muted);
+}
+
+.hero__step-label {
+  margin-left: auto;
+  font-weight: 500;
+}
+
+.hero__progress {
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  background: var(--color-line-strong);
+}
+
+.hero__progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Entrance: copy rises once, after fonts are ready. ------------------------------- */
+
+.hero__copy > *,
+.hero__caption {
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
+
+.is-ready :is(.hero__copy > *, .hero__caption) {
+  animation: hero-rise 900ms var(--ease-out) both;
+}
+
+.is-ready .hero__copy > :nth-child(2) { animation-delay: 80ms; }
+.is-ready .hero__copy > :nth-child(3) { animation-delay: 160ms; }
+.is-ready .hero__copy > :nth-child(4) { animation-delay: 240ms; }
+.is-ready .hero__caption { animation-delay: 400ms; }
+
+@keyframes hero-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Leaving the hero: the field recedes as the page scrolls (compositor-driven). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__canvas {
+      animation: hero-recede linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+  }
+}
+
+@keyframes hero-recede {
+  to {
+    opacity: 0.08;
+    transform: translateY(-10%) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__copy > *,
+  .hero__caption {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Responsive ------------------------------------------------------------------------ */
+
+@media (max-width: 63.99rem) {
+  .hero__inner {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+
+  .hero__stage {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+
+  .hero__caption {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .hero__copy {
+    grid-column: 1 / span 10;
+    grid-row: 3;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .hero {
+    min-height: 0;
+  }
+
+  .hero__inner {
+    grid-template-rows: auto auto auto;
+    row-gap: var(--space-md);
+  }
+
+  /* Sized to the formations' 16:10 box plus a little air, so phones get no dead space. */
+  .hero__stage {
+    grid-row: 1;
+    aspect-ratio: 1.4;
+    min-height: 0;
+  }
+
+  .hero__caption {
+    grid-row: 2;
+    width: 100%;
+  }
+
+  .hero__copy {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}

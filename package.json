@@ -1,0 +1,15 @@
+{
+  "name": "web-porto",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "assets": "node tools/build-assets.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.4.0"
+  }
+}

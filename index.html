@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Static title, description and link-preview tags, read by search engines and
+      by WhatsApp, LinkedIn, X and others, which don't run JavaScript. They match
+      meta.* in src/i18n/en.js; profile.js swaps title and description to the
+      visitor's language once the page runs. %VITE_SITE_URL% comes from .env.
+    -->
+    <title>Altian, web developer and AI engineer</title>
+    <meta name="description" content="Portfolio of Altian, a web developer and AI engineer. Websites, dashboards, machine learning and LLM projects, with the story behind each one." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Altian" />
+    <meta property="og:title" content="Altian, web developer and AI engineer" />
+    <meta property="og:description" content="Websites, dashboards, machine learning and LLM projects, with the story behind each one." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Altian, web developer and AI engineer, beside a small dot chart." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="id_ID" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#111a2b" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/svg+xml" href="/src/assets/favicon.svg" />
+
+    <!--
+      Runs before first paint so the page never flashes the wrong theme or language.
+      Keys must match STORAGE_KEYS in src/scripts/core/storage.js.
+      Without a saved choice the site opens dark (its home look), not the OS setting.
+    -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("is-booting");
+        try {
+          var theme = localStorage.getItem("porto:theme");
+          var lang = localStorage.getItem("porto:lang");
+          root.dataset.theme = theme === "light" ? "light" : "dark";
+          root.lang = lang === "en" || lang === "id" ? lang : /^id\b/i.test(navigator.language) ? "id" : "en";
+        } catch (error) {
+          /* Storage can be blocked (private mode). Defaults above still apply. */
+        }
+        // Safety net: never keep the page hidden if the app script fails to load.
+        setTimeout(function () {
+          root.classList.remove("is-booting");
+        }, 2500);
+      })();
+    </script>
+    <noscript><style>.is-booting body { opacity: 1 !important; }</style></noscript>
+
+    <link rel="preload" href="/src/assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <script type="module" src="/src/scripts/main.js"></script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main" data-i18n="a11y.skipToContent">Skip to content</a>
+
+    <header class="site-header" data-site-header>
+      <div class="site-header__inner container">
+        <a class="brand" href="#top">
+          <svg class="brand__glyph" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+            <circle cx="2" cy="12" r="1.6" /><circle cx="7" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" />
+            <circle cx="7" cy="7" r="1.6" /><circle cx="12" cy="7" r="1.6" />
+            <circle class="brand__glyph-accent" cx="12" cy="2" r="1.6" />
+          </svg>
+          <span class="brand__name" data-profile="name"></span>
+        </a>
+
+        <nav class="site-nav" data-i18n-attr="aria-label:nav.label">
+          <ul class="site-nav__list">
+            <li><a class="site-nav__link" href="#work" data-i18n="nav.work">Work</a></li>
+            <li data-nav-item="log"><a class="site-nav__link" href="#log" data-i18n="nav.log">Log</a></li>
+            <li><a class="site-nav__link" href="#about" data-i18n="nav.about">About</a></li>
+            <li><a class="site-nav__link" href="#contact" data-i18n="nav.contact">Contact</a></li>
+          </ul>
+        </nav>
+
+        <div class="site-header__controls">
+          <div class="lang-switch" role="group" data-lang-switch data-i18n-attr="aria-label:language.label">
+            <button class="lang-switch__option" type="button" data-lang-option="en" lang="en">EN</button>
+            <button class="lang-switch__option" type="button" data-lang-option="id" lang="id">ID</button>
+            <span class="lang-switch__indicator" aria-hidden="true"></span>
+          </div>
+
+          <button class="theme-toggle" type="button" data-theme-toggle>
+            <svg class="theme-toggle__svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-theme-toggle-dots></svg>
+            <span class="visually-hidden" data-theme-label></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
+        <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+
+        <div class="hero__inner container">
+          <div class="hero__stage" data-hero-stage></div>
+
+          <div class="hero__copy">
+            <p class="hero__byline">
+              <span class="hero__name" data-profile="name"></span>
+              <span class="hero__role" data-profile="role"></span>
+            </p>
+            <h1 class="hero__title" id="hero-title" data-i18n="hero.title"></h1>
+            <p class="hero__lede" data-i18n="hero.lede"></p>
+            <div class="hero__actions">
+              <a class="button button--primary" href="#work"><span data-i18n="hero.ctaWork">See the work</span></a>
+              <a class="button" href="#contact"><span data-i18n="hero.ctaContact">Get in touch</span></a>
+            </div>
+          </div>
+
+          <div class="hero__caption" data-hero-caption aria-hidden="true">
+            <p class="hero__step">
+              <span class="hero__step-number" data-hero-step-number>01</span>
+              <span class="hero__step-total">/ 05</span>
+              <span class="hero__step-label" data-hero-step-label></span>
+            </p>
+            <span class="hero__progress"><span class="hero__progress-fill" data-hero-step-progress></span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section work" id="work" aria-labelledby="work-title">
+        <div class="container">
+          <header class="section__head">
+            <h2 class="section__title" id="work-title" data-i18n="work.title">Selected work</h2>
+            <p class="section__intro" data-i18n="work.intro"></p>
+          </header>
+
+          <div class="showcase" data-showcase>
+            <div class="showcase__media" aria-hidden="true">
+              <div class="showcase__frame" data-showcase-frames></div>
+              <div class="showcase__meta">
+                <span class="showcase__counter">
+                  <span data-showcase-current>01</span> / <span data-showcase-total>01</span>
+                </span>
+                <span class="showcase__progress"><span class="showcase__progress-fill" data-showcase-progress></span></span>
+              </div>
+            </div>
+            <ol class="showcase__list" data-showcase-list></ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="log" aria-labelledby="log-title">
+        <div class="container">
+          <header class="section__head">
+            <h2 class="section__title" id="log-title" data-i18n="log.title">Log</h2>
+            <p class="section__intro" data-i18n="log.intro"></p>
+          </header>
+
+          <div class="log-filters" role="group" data-log-filters data-i18n-attr="aria-label:log.filterLabel">
+            <span class="log-filters__indicator" aria-hidden="true"></span>
+          </div>
+          <ol class="log-list" data-log-list></ol>
+          <p class="log-empty" data-log-empty hidden data-i18n="log.empty"></p>
+        </div>
+      </section>
+
+      <section class="section about" id="about" aria-labelledby="about-title">
+        <div class="container">
+          <header class="section__head">
+            <h2 class="section__title" id="about-title" data-i18n="about.title">About</h2>
+          </header>
+
+          <div class="about__bio" data-about-bio></div>
+
+          <!-- Figures below are computed from src/content/projects.js, so they update as work is added. -->
+          <div class="about__data">
+            <section class="dot-chart" aria-labelledby="usage-title" data-reveal>
+              <h3 class="about__heading" id="usage-title" data-i18n="about.usageTitle"></h3>
+              <p class="dot-chart__note" data-about-usage-note></p>
+              <ol class="dot-chart__rows" data-about-usage></ol>
+              <p class="dot-chart__extra" data-about-usage-extra></p>
+            </section>
+
+            <section class="dot-chart" aria-labelledby="mix-title" data-reveal>
+              <h3 class="about__heading" id="mix-title" data-i18n="about.mixTitle"></h3>
+              <p class="dot-chart__note" data-about-mix-note></p>
+              <ol class="dot-chart__rows" data-about-mix></ol>
+            </section>
+          </div>
+
+          <section class="process" aria-labelledby="principles-title" data-reveal>
+            <h3 class="about__heading" id="principles-title" data-i18n="about.principlesTitle"></h3>
+            <ol class="process__steps" data-principle-list></ol>
+          </section>
+
+          <section class="about__experience" aria-labelledby="experience-title" data-experience-section>
+            <h3 class="about__heading" id="experience-title" data-i18n="about.experienceTitle"></h3>
+            <ol class="experience-list" data-experience-list></ol>
+          </section>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="container contact__inner">
+          <h2 class="contact__title" id="contact-title" data-i18n="contact.title"></h2>
+
+          <div class="day" data-contact-day data-reveal>
+            <p class="day__label" data-day-label></p>
+            <div class="day__track" aria-hidden="true" data-day-track></div>
+            <p class="day__status" data-day-status></p>
+          </div>
+
+          <form class="letter" data-composer novalidate>
+            <h3 class="letter__title" data-i18n="composer.title"></h3>
+
+            <p class="letter__line letter__line--name">
+              <span data-i18n="composer.greetingLead"></span>
+              <label class="letter__blank">
+                <span class="visually-hidden" data-i18n="composer.nameLabel"></span>
+                <input class="letter__input" id="composer-name" name="name" type="text" autocomplete="name" data-i18n-attr="placeholder:composer.namePlaceholder" />
+                <span class="letter__cue" aria-hidden="true" data-i18n="composer.nameHint"></span>
+              </label><span aria-hidden="true">.</span>
+            </p>
+
+            <div class="letter__line" role="group" aria-labelledby="composer-needs-lead">
+              <span id="composer-needs-lead" data-i18n="composer.needsLead"></span>
+              <span class="letter__chips" data-composer-needs></span>
+            </div>
+
+            <label class="letter__story">
+              <span class="visually-hidden" data-i18n="composer.detailsLabel"></span>
+              <textarea class="letter__textarea" id="composer-details" name="details" rows="3" data-i18n-attr="placeholder:composer.detailsPlaceholder"></textarea>
+            </label>
+
+            <div class="letter__send">
+              <a class="button button--primary" data-composer-whatsapp target="_blank" rel="noopener noreferrer">
+                <span data-i18n="composer.sendWhatsApp">Send on WhatsApp</span>
+              </a>
+              <a class="button" data-composer-email>
+                <span data-i18n="composer.sendEmail">Send by email</span>
+              </a>
+              <p class="letter__hint" data-i18n="composer.hint"></p>
+            </div>
+          </form>
+
+          <aside class="direct" aria-labelledby="contact-direct-title">
+            <h3 class="direct__title" id="contact-direct-title" data-i18n="contact.directTitle"></h3>
+
+            <button class="direct__email" type="button" data-copy-email>
+              <span class="direct__email-address" data-profile="email"></span>
+              <span class="direct__email-status" aria-hidden="true">
+                <span class="direct__email-status-track">
+                  <span data-i18n="contact.copy">Copy email</span>
+                  <span data-i18n="contact.copied">Copied</span>
+                </span>
+              </span>
+            </button>
+            <p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+
+            <ul class="direct__links" data-contact-links></ul>
+
+            <p class="direct__note" data-i18n="contact.note"></p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner container">
+        <p class="site-footer__credit" data-footer-credit></p>
+        <p class="site-footer__place">
+          <span data-profile="location"></span>
+          <time class="site-footer__time" data-clock></time>
+        </p>
+        <a class="site-footer__top text-link" href="#top" data-i18n="footer.backToTop">Back to top</a>
+      </div>
+    </footer>
+
+    <dialog class="project-dialog" data-project-dialog aria-labelledby="project-dialog-title">
+      <div class="project-dialog__panel">
+        <header class="project-dialog__bar">
+          <p class="project-dialog__meta" data-dialog-field="meta"></p>
+          <button class="project-dialog__close" type="button" data-dialog-close>
+            <span data-i18n="dialog.close">Close</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3L3 13" /></svg>
+          </button>
+        </header>
+
+        <div class="project-dialog__cover" data-dialog-field="cover"></div>
+
+        <div class="project-dialog__body">
+          <h2 class="project-dialog__title" id="project-dialog-title" data-dialog-field="title"></h2>
+          <p class="project-dialog__summary" data-dialog-field="summary"></p>
+
+          <dl class="project-dialog__metrics" data-dialog-field="metrics"></dl>
+
+          <section class="project-dialog__section">
+            <h3 class="project-dialog__heading" data-i18n="dialog.challenge">The challenge</h3>
+            <p data-dialog-field="challenge"></p>
+          </section>
+
+          <section class="project-dialog__section">
+            <h3 class="project-dialog__heading" data-i18n="dialog.solution">What I built</h3>
+            <p data-dialog-field="solution"></p>
+            <ul class="project-dialog__features" data-dialog-field="features"></ul>
+          </section>
+
+          <section class="project-dialog__section">
+            <h3 class="project-dialog__heading" data-i18n="dialog.result">The result</h3>
+            <p data-dialog-field="result"></p>
+          </section>
+
+          <section class="project-dialog__section">
+            <h3 class="project-dialog__heading" data-i18n="dialog.stack">Built with</h3>
+            <ul class="project-dialog__stack" data-dialog-field="stack"></ul>
+          </section>
+
+          <ul class="project-dialog__links" data-dialog-field="links"></ul>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,135 @@
+/**
+ * Teks antarmuka dalam Bahasa Indonesia. Key harus sama dengan src/i18n/en.js.
+ * Placeholder seperti `{name}` diisi lewat t(key, values).
+ */
+export const id = {
+  meta: {
+    title: "{name}, web developer dan AI engineer",
+    description:
+      "Portfolio {name}, web developer dan AI engineer. Website, dashboard, machine learning, dan proyek LLM, lengkap dengan cerita di balik tiap proyek.",
+  },
+  a11y: {
+    skipToContent: "Langsung ke konten",
+  },
+  nav: {
+    label: "Utama",
+    work: "Karya",
+    log: "Catatan",
+    about: "Tentang",
+    contact: "Kontak",
+  },
+  language: {
+    label: "Bahasa",
+  },
+  theme: {
+    toDark: "Ganti ke mode gelap",
+    toLight: "Ganti ke mode terang",
+  },
+  hero: {
+    title: "Dari data berantakan jadi sistem yang dipakai setiap hari.",
+    lede: "Aku membangun website, dashboard, dan tools AI untuk sekolah, UMKM, dan tim.",
+    ctaWork: "Lihat karya",
+    ctaContact: "Hubungi aku",
+    steps: {
+      raw: "Data mentah",
+      table: "Tabel rapi",
+      dashboard: "Dashboard",
+      model: "Model",
+      name: "Jadi",
+    },
+  },
+  work: {
+    title: "Karya pilihan",
+    intro: "Proyek untuk sekolah, UMKM, dan tim. Buka salah satunya untuk lihat masalahnya, apa yang kubangun, dan apa yang berubah.",
+    openCase: "Baca studi kasus",
+    openCaseFor: "Baca studi kasus {title}",
+  },
+  dialog: {
+    close: "Tutup",
+    challenge: "Tantangannya",
+    solution: "Yang kubangun",
+    result: "Hasilnya",
+    stack: "Dibangun dengan",
+  },
+  log: {
+    title: "Catatan",
+    intro: "Yang lagi dan baru saja kukerjakan, mulai dari yang terbaru. Hal kecil juga ikut dicatat.",
+    filterLabel: "Saring catatan",
+    all: "Semua",
+    empty: "Belum ada catatan di sini.",
+    kinds: {
+      build: "Membangun",
+      write: "Menulis",
+      learn: "Belajar",
+      share: "Berbagi",
+    },
+  },
+  about: {
+    title: "Tentang",
+    usageTitle: "Tools yang paling kukuasai",
+    usageNote: "Dinilai dari proyek-proyekku: {max} titik artinya tool sehari-hari. Angka di kanan menunjukkan berapa proyek yang memakainya.",
+    alsoUsed: "Juga pernah kupakai: {list}.",
+    projectCount: {
+      one: "{count} proyek",
+      other: "{count} proyek",
+    },
+    mixTitle: "Jenis proyek",
+    mixNote: "Dari {total} proyek sejauh ini.",
+    countOf: "{count} dari {total}",
+    principlesTitle: "Cara aku bekerja",
+    experienceTitle: "Pengalaman",
+  },
+  contact: {
+    title: "Punya proyek yang mau dibahas? Yuk, ngobrol dulu.",
+    note: "Kalau tidak sempat hari itu juga, paling lambat dua hari kerja sudah kubalas.",
+    dayLabel: "Jam kerjaku di {city}, {start}–{end} {zone}",
+    statusWorking: "Sekarang {time} di {city}. Aku lagi di jam kerja, jadi balasannya bisa cepat.",
+    statusAway: "Sekarang {time} di {city}, di luar jam kerjaku. Kubalas di hari kerja berikutnya.",
+    visitorTime: "Di tempatmu pukul {time}.",
+    directTitle: "Atau langsung saja",
+    cv: "Unduh CV (PDF)",
+    copy: "Salin email",
+    copied: "Tersalin",
+    copiedAnnouncement: "Alamat email sudah disalin",
+  },
+  composer: {
+    title: "Tulis pesan",
+    greetingLead: "Halo Altian, aku",
+    needsLead: "Aku butuh bantuan untuk",
+    needs: {
+      website: "Website",
+      dashboard: "Dashboard",
+      ml: "Machine learning",
+      llm: "Chatbot atau agen AI",
+      data: "Analisis data",
+      other: "Lainnya",
+    },
+    nameLabel: "Namamu",
+    namePlaceholder: "namamu",
+    nameHint: "tulis namamu di sini",
+    detailsLabel: "Ceritakan sedikit",
+    detailsPlaceholder: "Masalahnya apa, dan kapan perlu selesai?",
+    sendWhatsApp: "Kirim lewat WhatsApp",
+    sendEmail: "Kirim lewat email",
+    hint: "Pesannya terbuka di WhatsApp atau aplikasi emailmu, tinggal kirim. Halaman ini tidak mengirim apa pun.",
+    emailSubject: "Tanya soal proyek",
+    message: {
+      greeting: "Halo Altian,",
+      greetingNamed: "Halo Altian, aku {name}.",
+      needs: "Aku butuh bantuan untuk {list}.",
+      fallback: "Aku mau ngobrol soal proyek.",
+    },
+    needsInMessage: {
+      website: "website",
+      dashboard: "dashboard",
+      ml: "model machine learning",
+      llm: "chatbot atau agen AI",
+      data: "analisis data",
+      other: "hal lain",
+    },
+  },
+  footer: {
+    credit: "Didesain dan dibangun oleh {name}, {year}.",
+    backToTop: "Kembali ke atas",
+  },
+};

@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Work showcase
+   Wide screens: the media frame stays pinned while the case studies scroll
+   past; the frame cross-fades to whichever case is in the middle of the
+   viewport (features/showcase.js sets .is-active).
+   Narrow screens: each case carries its own image inline.
+   ========================================================================== */
+
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  column-gap: var(--space-2xl);
+}
+
+.showcase__media {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-xl));
+  align-self: start;
+}
+
+.showcase__frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.showcase__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.045);
+  transition: opacity 600ms var(--ease-out), transform 1100ms var(--ease-out);
+}
+
+.showcase__slide.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.showcase__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
+}
+
+.showcase__progress {
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  background: var(--color-line);
+}
+
+.showcase__progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform: scaleX(var(--showcase-progress, 0));
+  transform-origin: left center;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+/* Case studies ----------------------------------------------------------------- */
+
+.case {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 78svh;
+  padding-block: var(--space-xl);
+  opacity: 0.3;
+  transition: opacity 500ms var(--ease-out);
+}
+
+.case:first-child {
+  min-height: 60svh;
+  justify-content: flex-start;
+  padding-top: 0;
+}
+
+.case.is-active {
+  opacity: 1;
+}
+
+.case__media {
+  display: none;
+}
+
+.case__category {
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.case__title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.case__summary {
+  max-width: 44ch;
+  margin-top: var(--space-sm);
+  color: var(--color-ink-muted);
+}
+
+.case__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-line);
+}
+
+.case__metric {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-3xs);
+}
+
+.case__metric-value {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.case__metric-label {
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-ink-muted);
+}
+
+.case__stack {
+  margin-top: var(--space-md);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.case__actions {
+  margin-top: var(--space-lg);
+}
+
+/* Narrow screens: no pinned frame, image above each case. ----------------------------- */
+
+@media (max-width: 63.99rem) {
+  .showcase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .showcase__media {
+    display: none;
+  }
+
+  .case,
+  .case:first-child {
+    min-height: 0;
+    padding-block: 0 var(--space-2xl);
+    opacity: 1;
+  }
+
+  .case__media {
+    display: block;
+    aspect-ratio: 16 / 10;
+    margin-bottom: var(--space-md);
+    overflow: hidden;
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+  }
+}
+
+@media (max-width: 30rem) {
+  .case__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

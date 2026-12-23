@@ -1,0 +1,135 @@
+/**
+ * Interface copy in English. Keys must mirror src/i18n/id.js.
+ * `{name}`-style placeholders are filled in by t(key, values).
+ */
+export const en = {
+  meta: {
+    title: "{name}, web developer and AI engineer",
+    description:
+      "Portfolio of {name}, a web developer and AI engineer. Websites, dashboards, machine learning and LLM projects, with the story behind each one.",
+  },
+  a11y: {
+    skipToContent: "Skip to content",
+  },
+  nav: {
+    label: "Main",
+    work: "Work",
+    log: "Log",
+    about: "About",
+    contact: "Contact",
+  },
+  language: {
+    label: "Language",
+  },
+  theme: {
+    toDark: "Switch to dark mode",
+    toLight: "Switch to light mode",
+  },
+  hero: {
+    title: "From messy data to systems people use every day.",
+    lede: "I build websites, dashboards and AI tools for schools, small businesses and teams.",
+    ctaWork: "See the work",
+    ctaContact: "Get in touch",
+    steps: {
+      raw: "Raw data",
+      table: "Clean table",
+      dashboard: "Dashboard",
+      model: "Model",
+      name: "Shipped",
+    },
+  },
+  work: {
+    title: "Selected work",
+    intro: "Projects for schools, small businesses and teams. Open one to see the problem, what I built and what changed.",
+    openCase: "Read the case study",
+    openCaseFor: "Read the case study for {title}",
+  },
+  dialog: {
+    close: "Close",
+    challenge: "The challenge",
+    solution: "What I built",
+    result: "The result",
+    stack: "Built with",
+  },
+  log: {
+    title: "Log",
+    intro: "What I've been up to lately, newest first. Small things count too.",
+    filterLabel: "Filter log entries",
+    all: "All",
+    empty: "Nothing logged here yet.",
+    kinds: {
+      build: "Building",
+      write: "Writing",
+      learn: "Learning",
+      share: "Sharing",
+    },
+  },
+  about: {
+    title: "About",
+    usageTitle: "Tools I know best",
+    usageNote: "Rated from my projects: {max} dots means it's my everyday tool. The figure shows how many projects use it.",
+    alsoUsed: "Also used: {list}.",
+    projectCount: {
+      one: "{count} project",
+      other: "{count} projects",
+    },
+    mixTitle: "Kinds of projects",
+    mixNote: "Out of {total} projects so far.",
+    countOf: "{count} of {total}",
+    principlesTitle: "How I work",
+    experienceTitle: "Experience",
+  },
+  contact: {
+    title: "Got a project in mind? Let's talk it through.",
+    note: "If I can't reply the same day, you'll hear back within two working days.",
+    dayLabel: "My working hours in {city}, {start}–{end} {zone}",
+    statusWorking: "It's {time} in {city}. I'm at my desk, so expect a reply soon.",
+    statusAway: "It's {time} in {city}, outside my working hours. I'll reply on my next working day.",
+    visitorTime: "For you it's {time}.",
+    directTitle: "Or reach me directly",
+    cv: "Download CV (PDF)",
+    copy: "Copy email",
+    copied: "Copied",
+    copiedAnnouncement: "Email address copied to clipboard",
+  },
+  composer: {
+    title: "Write me a message",
+    greetingLead: "Hi Altian, this is",
+    needsLead: "I need help with",
+    needs: {
+      website: "Website",
+      dashboard: "Dashboard",
+      ml: "Machine learning",
+      llm: "AI chatbot or agent",
+      data: "Data analysis",
+      other: "Something else",
+    },
+    nameLabel: "Your name",
+    namePlaceholder: "your name",
+    nameHint: "type your name here",
+    detailsLabel: "A few details",
+    detailsPlaceholder: "What's the problem, and when do you need it solved?",
+    sendWhatsApp: "Send on WhatsApp",
+    sendEmail: "Send by email",
+    hint: "The message opens in WhatsApp or your email app, ready to send. Nothing is sent from this page.",
+    emailSubject: "Project enquiry",
+    message: {
+      greeting: "Hi Altian,",
+      greetingNamed: "Hi Altian, this is {name}.",
+      needs: "I need help with {list}.",
+      fallback: "I'd like to talk about a project.",
+    },
+    needsInMessage: {
+      website: "a website",
+      dashboard: "a dashboard",
+      ml: "a machine learning model",
+      llm: "an AI chatbot or agent",
+      data: "data analysis",
+      other: "something else",
+    },
+  },
+  footer: {
+    credit: "Designed and built by {name}, {year}.",
+    backToTop: "Back to top",
+  },
+};

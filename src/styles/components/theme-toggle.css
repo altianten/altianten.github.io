@@ -1,0 +1,56 @@
+/* ==========================================================================
+   Theme toggle: nine dots that rearrange between a sun (light) and a
+   crescent moon (dark). Dot positions are set as CSS custom properties by
+   features/theme.js; this file only animates between them.
+   ========================================================================== */
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.theme-toggle:active {
+  transform: scale(0.9);
+}
+
+.theme-toggle__svg {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  transition: transform var(--duration-slow) var(--ease-spring);
+}
+
+.theme-toggle:hover .theme-toggle__svg {
+  transform: rotate(-18deg);
+}
+
+.theme-toggle__dot {
+  fill: var(--color-ink);
+  transform: translate(var(--sun-x), var(--sun-y)) scale(var(--sun-scale));
+  transition: transform 640ms var(--ease-spring), fill var(--duration-base) var(--ease-out);
+  transition-delay: calc(var(--dot-index) * 28ms);
+}
+
+.theme-toggle__dot--core {
+  fill: var(--color-accent);
+}
+
+:root[data-theme="dark"] .theme-toggle__dot {
+  transform: translate(var(--moon-x), var(--moon-y)) scale(var(--moon-scale));
+}
+
+/* Full-page reveal when switching themes (see features/theme.js). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}

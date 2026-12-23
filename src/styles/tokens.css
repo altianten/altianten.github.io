@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Design tokens
+   Raw palette values live in :root. Components only use the semantic
+   --color-* tokens, which are remapped per theme below.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Funnel Display";
+  src: url("../assets/fonts/funnel-display.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Funnel Display";
+  src: url("../assets/fonts/funnel-display-ext.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Funnel Sans";
+  src: url("../assets/fonts/funnel-sans.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Funnel Sans";
+  src: url("../assets/fonts/funnel-sans-ext.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Palette ----------------------------------------------------------------
+     Ink blue grounds and cool paper neutrals, with one calm accent:
+     mint in the dark theme, a deeper teal of the same hue in the light one
+     so text stays readable on paper. */
+  --ink-blue-950: #111a2b;
+  --ink-blue-900: #162236;
+  --ink-blue-850: #1c2a40;
+  --ink-blue-800: #24324a;
+  --ink-blue-700: #34466a;
+  --ink-blue-300: #9aa8bd;
+  --ink-blue-200: #d6dee9;
+  --ink-blue-100: #eef2f6;
+  --ink-blue-text: #22304a;
+  --ink-blue-text-soft: #4e5a6e;
+
+  --paper-0: #ffffff;
+  --paper-100: #f2f4f7;
+  --paper-200: #e6eaf0;
+  --paper-300: #d5dbe4;
+  --paper-400: #a9b3c3;
+
+  --mint-300: #8fd3c0;
+  --teal-700: #1c7362;
+
+  /* Typography ------------------------------------------------------------- */
+  --font-display: "Funnel Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-text: "Funnel Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+  --text-md: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-lg: clamp(1.3125rem, 1.15rem + 0.7vw, 1.75rem);
+  --text-xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
+  --text-2xl: clamp(2.25rem, 1.6rem + 2.9vw, 4.25rem);
+  --text-display: clamp(3.75rem, 1.8rem + 9vw, 10.5rem);
+
+  --leading-tight: 1;
+  --leading-snug: 1.25;
+  --leading-body: 1.6;
+
+  /* Spacing ---------------------------------------------------------------- */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.25rem;
+  --space-xl: clamp(2.5rem, 2rem + 2vw, 4rem);
+  --space-2xl: clamp(4rem, 2.5rem + 5vw, 7.5rem);
+  --space-3xl: clamp(5.5rem, 3rem + 9vw, 12rem);
+
+  /* Layout ----------------------------------------------------------------- */
+  --container-max: 92rem;
+  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3.25rem);
+  --column-gap: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+  --header-height: 4.75rem;
+  --measure: 62ch;
+
+  /* Shape ------------------------------------------------------------------ */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-full: 999px;
+
+  /* Motion -----------------------------------------------------------------
+     Animated properties are transform and opacity (plus clip-path on the
+     theme reveal snapshot) so the compositor can run them at the display's
+     native refresh rate. The hero field runs on the GPU in WebGL. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 180ms;
+  --duration-base: 360ms;
+  --duration-slow: 720ms;
+
+  --z-header: 50;
+  --z-skip-link: 100;
+}
+
+/* Spring curve where supported (Chrome 113+, Safari 17.2+, Firefox 112+). */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077,
+      1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%,
+      1.017 43.1%, 0.991, 0.977 51%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1
+    );
+  }
+}
+
+/* Themes ------------------------------------------------------------------- */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: var(--paper-100);
+  --color-band: var(--paper-200);
+  --color-surface: var(--paper-0);
+  --color-surface-raised: var(--paper-0);
+  --color-ink: var(--ink-blue-950);
+  --color-ink-muted: var(--ink-blue-text-soft);
+  --color-line: var(--paper-300);
+  --color-line-strong: var(--paper-400);
+  --color-accent: var(--teal-700);
+  --color-on-accent: var(--paper-0);
+  --color-focus: var(--teal-700);
+  --color-shadow: rgb(17 26 43 / 0.14);
+  --color-backdrop: rgb(17 26 43 / 0.38);
+  /* Hero particles (hex only: read by the WebGL renderer). */
+  --color-field-ink: #22304a;
+  --color-field-accent: #1c7362;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: var(--ink-blue-950);
+  --color-band: var(--ink-blue-900);
+  --color-surface: var(--ink-blue-900);
+  --color-surface-raised: var(--ink-blue-850);
+  --color-ink: var(--ink-blue-100);
+  --color-ink-muted: var(--ink-blue-300);
+  --color-line: var(--ink-blue-800);
+  --color-line-strong: var(--ink-blue-700);
+  --color-accent: var(--mint-300);
+  --color-on-accent: var(--ink-blue-950);
+  --color-focus: var(--mint-300);
+  --color-shadow: rgb(0 0 0 / 0.45);
+  --color-backdrop: rgb(6 10 18 / 0.66);
+  --color-field-ink: #d6dee9;
+  --color-field-accent: #8fd3c0;
+}

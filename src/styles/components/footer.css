@@ -1,0 +1,40 @@
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.site-footer__inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-block: var(--space-md);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.site-footer__place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6em;
+}
+
+.site-footer__time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+
+.site-footer__top {
+  justify-self: end;
+  color: var(--color-ink);
+}
+
+@media (max-width: 47.99rem) {
+  .site-footer__inner {
+    grid-template-columns: 1fr auto;
+  }
+
+  .site-footer__credit {
+    grid-column: 1 / -1;
+  }
+}

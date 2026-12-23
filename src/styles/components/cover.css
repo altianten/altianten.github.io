@@ -1,0 +1,72 @@
+/* ==========================================================================
+   Project covers
+   Generated as inline SVG (features/covers.js). Every colour comes from the
+   theme tokens, so covers re-colour themselves with light and dark mode and
+   stay sharp at any resolution.
+   ========================================================================== */
+
+.cover {
+  width: 100%;
+  height: 100%;
+}
+
+.cover--ink {
+  --cover-bg: var(--color-ink);
+  --cover-fg: var(--color-bg);
+  --cover-mark: var(--color-accent);
+}
+
+.cover--accent {
+  --cover-bg: var(--color-accent);
+  --cover-fg: var(--color-on-accent);
+  --cover-mark: var(--color-on-accent);
+}
+
+.cover--paper {
+  --cover-bg: var(--color-surface-sunken);
+  --cover-fg: var(--color-ink);
+  --cover-mark: var(--color-accent);
+}
+
+.cover__bg {
+  fill: var(--cover-bg);
+}
+
+.cover__line {
+  fill: none;
+  stroke: var(--cover-fg);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.cover__line--faint {
+  opacity: 0.28;
+}
+
+.cover__line--mark {
+  stroke: var(--cover-mark);
+  stroke-width: 3;
+}
+
+.cover__fill {
+  fill: var(--cover-fg);
+}
+
+.cover__mark {
+  fill: var(--cover-mark);
+}
+
+.cover__label {
+  fill: var(--cover-fg);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  background: var(--color-surface-sunken);
+}

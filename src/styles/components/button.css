@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Buttons. The fill slides in from the left on hover.
+   ========================================================================== */
+
+.button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-height: 3rem;
+  padding: 0 var(--space-md);
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: none;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+}
+
+.button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 520ms var(--ease-out);
+}
+
+.button:hover {
+  color: var(--color-bg);
+  border-color: var(--color-ink);
+}
+
+.button:hover::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.button--primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
