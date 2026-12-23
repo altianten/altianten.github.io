@@ -87,7 +87,7 @@ export function createParticleRenderer(canvas, formations) {
 
   const uniformNames = [
     "uFrom", "uTo", "uMorph", "uPhase", "uChaosFrom", "uChaosTo",
-    "uUnit", "uStageCenter", "uSpreadCenter", "uSpreadHalf", "uHalfViewport", "uSpreadIndex", "uMaskA", "uMaskB", "uMaskC",
+    "uUnit", "uStageCenter", "uSpreadCenter", "uSpreadHalf", "uHalfViewport", "uSpreadIndex", "uMasks[0]",
     "uPointer", "uPointerStrength", "uPointSize", "uPixelRatio", "uInkColor", "uAccentColor", "uOpacity",
   ];
   const uniforms = Object.fromEntries(uniformNames.map((name) => [name, gl.getUniformLocation(program, name)]));
@@ -109,13 +109,16 @@ export function createParticleRenderer(canvas, formations) {
 
   const rectCenter = (rect) => toField(rect.x + rect.width / 2, rect.y + rect.height / 2);
 
-  const maskUniform = (location, rect) => {
-    if (!rect) {
-      gl.uniform4f(location, 1e6, 1e6, 1e6, 1e6); // far off canvas: masks nothing
-      return;
-    }
-    const topLeft = toField(rect.x, rect.y);
-    gl.uniform4f(location, topLeft.x, topLeft.y - rect.height, topLeft.x + rect.width, topLeft.y);
+  const MASK_COUNT = 4;
+
+  /** Mask rects as field-space (min x, min y, max x, max y); unused slots sit far off canvas. */
+  const packMasks = (rects) => {
+    const packed = new Float32Array(MASK_COUNT * 4).fill(1e6);
+    rects.slice(0, MASK_COUNT).forEach((rect, index) => {
+      const topLeft = toField(rect.x, rect.y);
+      packed.set([topLeft.x, topLeft.y - rect.height, topLeft.x + rect.width, topLeft.y], index * 4);
+    });
+    return packed;
   };
 
   const applyLayout = () => {
@@ -128,9 +131,7 @@ export function createParticleRenderer(canvas, formations) {
     gl.uniform2f(uniforms.uSpreadCenter, spreadCenter.x, spreadCenter.y);
     gl.uniform2f(uniforms.uSpreadHalf, spread.width / 2, spread.height / 2);
     gl.uniform2f(uniforms.uHalfViewport, viewport.width / 2, viewport.height / 2);
-    maskUniform(uniforms.uMaskA, masks[0]);
-    maskUniform(uniforms.uMaskB, masks[1]);
-    maskUniform(uniforms.uMaskC, masks[2]);
+    gl.uniform4fv(uniforms["uMasks[0]"], packMasks(masks));
   };
 
   return {
@@ -146,7 +147,7 @@ export function createParticleRenderer(canvas, formations) {
 
     /**
      * Rects in CSS px relative to the canvas: the stage box for the formations,
-     * the frame for a spread ending (defaults to the stage), and up to three
+     * the frame for a spread ending (defaults to the stage), and up to four
      * rects over the page copy where a spread ending dims.
      */
     setLayout({ stage, spread = null, masks = [] }) {

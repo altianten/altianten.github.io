@@ -114,6 +114,7 @@ async function startRealtime({ hero, canvas, stage, masks, caption, name, ending
     count: particleCountFor(heroBounds.width, heroBounds.height),
     name,
     ending,
+    aspect: heroBounds.width / heroBounds.height,
     fontFamily: DISPLAY_FONT_FAMILY,
   });
 
@@ -216,7 +217,14 @@ async function startStill({ hero, canvas, stage, masks, caption, name, ending })
   const context = canvas.getContext("2d");
   if (!context) return;
 
-  const formations = createFormations({ count: 6000, name, ending, fontFamily: DISPLAY_FONT_FAMILY });
+  const heroBounds = hero.getBoundingClientRect();
+  const formations = createFormations({
+    count: 6000,
+    name,
+    ending,
+    aspect: heroBounds.width / heroBounds.height,
+    fontFamily: DISPLAY_FONT_FAMILY,
+  });
   const endingFormation = HERO_STEPS.at(-1).formation;
   const positions = formations.positions[endingFormation];
   const accents = formations.accents[endingFormation];
@@ -250,7 +258,9 @@ async function startStill({ hero, canvas, stage, masks, caption, name, ending })
     for (let index = 0; index < accents.length; index += 1) {
       const x = centerX + positions[index * 2] * scaleX;
       const y = centerY - positions[index * 2 + 1] * scaleY;
-      context.globalAlpha = isSpread && isCovered(x, y, maskRects) ? 0.16 : 1;
+      const covered = isSpread && isCovered(x, y, maskRects);
+      if (covered && index % 7 !== 0) continue;
+      context.globalAlpha = covered ? 0.35 : 1;
       context.fillStyle = toCss(accents[index] > 0.5 ? colors.accent : colors.ink);
       context.fillRect(x - 1, y - 1, 2, 2);
     }
@@ -268,13 +278,13 @@ async function startStill({ hero, canvas, stage, masks, caption, name, ending })
  *   hero: HTMLElement, canvas: HTMLCanvasElement, stage: HTMLElement,
  *   captionRoot: HTMLElement, name: string, ending?: string,
  *   masks?: HTMLElement[],
- * }} options  `masks`: page copy a spread ending dims behind (up to three).
+ * }} options  `masks`: page copy a spread ending dims behind (up to four).
  * @returns {Promise<void>} Resolves once the first frame is on screen.
  */
 export async function initHeroField({ hero, canvas, stage, captionRoot, name, ending, masks = [] }) {
   const resolvedEnding = resolveEnding(ending);
   const caption = createCaption(captionRoot, resolvedEnding);
-  const options = { hero, stage, masks: masks.filter(Boolean).slice(0, 3), caption, name, ending: resolvedEnding };
+  const options = { hero, stage, masks: masks.filter(Boolean).slice(0, 4), caption, name, ending: resolvedEnding };
 
   try {
     if (await startRealtime({ ...options, canvas })) return;

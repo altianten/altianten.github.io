@@ -12,6 +12,7 @@
  *   2 dashboard  a bar chart with a trend line
  *   3 model      a small neural network with one active path
  *   4 ending     one of ENDINGS, chosen in profile.js (`heroEnding`):
+ *                  grid    the points burst out and settle into a dot grid over the whole hero
  *                  scatter no shape: the points burst out over the whole hero
  *                  app     a finished app window: sidebar, KPI cards, charts
  *                  web     a live website spread across the whole hero
@@ -501,50 +502,87 @@ function createWebsite(count, random) {
 }
 
 /**
- * No shape at all: points scattered at random over the whole spread frame
- * (-1…1), as if the model burst outwards.
+ * Hand `targets` (in the -1…1 spread frame) to the previous formation's points
+ * so the change reads as a burst: both sets are cut into angular sectors
+ * around the centre, and within a sector the innermost point takes the
+ * innermost target. Every point flies off along its own direction, out to all
+ * sides, and nothing crosses the middle.
  *
- * Targets are spread evenly, then handed out by direction: the previous
- * formation's points and the targets are both cut into angular sectors around
- * the centre, and within a sector the innermost point takes the innermost
- * target. So every point flies away along its own direction, out to all sides,
- * and nothing crosses the middle.
+ * Returns points indexed like `previous`, not sorted: the pairing is the point.
  */
-const SCATTER_SECTORS = 72;
+const BURST_SECTORS = 72;
 
-function createScatter(count, random, { previous }) {
+function burstInto(previous, targets) {
+  const count = previous.length;
   const angleOf = (x, y) => Math.atan2(y, x);
-  const targets = Array.from({ length: count }, () => {
-    const x = (random() * 2 - 1) * 0.97;
-    const y = (random() * 2 - 1) * 0.94;
-    return { x, y, accent: random() < 0.05 ? 1 : 0, angle: angleOf(x, y), radius: Math.hypot(x, y) };
-  });
+  const destinations = targets.map((target) => ({ ...target, angle: angleOf(target.x, target.y), radius: Math.hypot(target.x, target.y) }));
 
   // The previous formation is in design units (1.6 × 1): normalise it to the same square.
-  const sources = Array.from({ length: count }, (_, index) => {
-    const x = previous[index].x / (DESIGN_WIDTH / 2);
-    const y = previous[index].y / (DESIGN_HEIGHT / 2);
+  const sources = previous.map((point, index) => {
+    const x = point.x / (DESIGN_WIDTH / 2);
+    const y = point.y / (DESIGN_HEIGHT / 2);
     return { index, angle: angleOf(x, y), radius: Math.hypot(x, y) };
   });
 
   const byAngle = (a, b) => a.angle - b.angle;
   const byRadius = (a, b) => a.radius - b.radius;
-  targets.sort(byAngle);
+  destinations.sort(byAngle);
   sources.sort(byAngle);
 
   const points = new Array(count);
-  const sectorSize = Math.ceil(count / SCATTER_SECTORS);
+  const sectorSize = Math.ceil(count / BURST_SECTORS);
   for (let start = 0; start < count; start += sectorSize) {
-    const sectorTargets = targets.slice(start, start + sectorSize).sort(byRadius);
+    const sectorTargets = destinations.slice(start, start + sectorSize).sort(byRadius);
     const sectorSources = sources.slice(start, start + sectorSize).sort(byRadius);
     sectorSources.forEach((source, offset) => {
       const { x, y, accent } = sectorTargets[offset];
       points[source.index] = { x, y, accent };
     });
   }
-
-  // Indexed like the previous formation, not sorted: the pairing is the point.
   return points;
+}
+
+/** No shape at all: the model bursts and its points land at random over the whole frame. */
+function createScatter(count, random, { previous }) {
+  const targets = Array.from({ length: count }, () => ({
+    x: (random() * 2 - 1) * 0.97,
+    y: (random() * 2 - 1) * 0.94,
+    accent: random() < 0.05 ? 1 : 0,
+  }));
+  return burstInto(previous, targets);
+}
+
+/**
+ * The model bursts and settles into an even grid of dots over the whole
+ * frame, the same dot language as the site's charts: order, everywhere.
+ * Each grid dot is a small cluster of points; a few light up in the accent.
+ * `aspect` (frame width / height) keeps the spacing and the dots square.
+ */
+const GRID_POINTS_PER_DOT = 18;
+const GRID_DOT_RADIUS = 0.045; // of the spacing
+
+function createGrid(count, random, { previous, aspect }) {
+  const dots = Math.max(1, Math.floor(count / GRID_POINTS_PER_DOT));
+  const columns = Math.max(2, Math.round(Math.sqrt(dots * aspect)));
+  const rows = Math.max(2, Math.round(dots / columns));
+  const stepX = 2 / columns;
+  const stepY = 2 / rows;
+  const accentDots = new Set();
+  for (let index = 0; index < columns * rows; index += 1) if (random() < 0.05) accentDots.add(index);
+
+  const targets = Array.from({ length: count }, (_, index) => {
+    const dot = index % (columns * rows);
+    const column = dot % columns;
+    const row = Math.floor(dot / columns);
+    const angle = random() * Math.PI * 2;
+    const distance = Math.sqrt(random()) * GRID_DOT_RADIUS;
+    return {
+      x: -1 + (column + 0.5) * stepX + Math.cos(angle) * distance * stepX,
+      y: -1 + (row + 0.5) * stepY + Math.sin(angle) * distance * stepY,
+      accent: accentDots.has(dot) ? 1 : 0,
+    };
+  });
+  return burstInto(previous, targets);
 }
 
 /**
@@ -600,6 +638,7 @@ function createName(count, random, { name, fontFamily }) {
 
 /** Builders for the last formation, keyed by `heroEnding` in profile.js. */
 const ENDING_BUILDERS = {
+  grid: createGrid,
   scatter: createScatter,
   web: createWebsite,
   app: createApp,
@@ -617,10 +656,11 @@ export const DEFAULT_ENDING = "app";
  * `narrow`: whether it still spreads on narrow screens, where the copy sits
  * under the stage. A shapeless scatter can; a layout like `web` can't.
  */
-const SPREAD_ENDINGS = { scatter: { narrow: true }, web: { narrow: false } };
+const SPREAD_ENDINGS = { grid: { narrow: true }, scatter: { narrow: true }, web: { narrow: false } };
 
 /**
- * @param {{ count: number, name: string, fontFamily: string, ending?: string }} options
+ * @param {{ count: number, name: string, fontFamily: string, ending?: string, aspect?: number }} options
+ *   `aspect`: width / height of the spread frame, for endings that need square spacing.
  * @returns {{
  *   positions: Float32Array[], accents: Float32Array[], seeds: Float32Array,
  *   spreadIndex: number, spreadsOnNarrow: boolean,
@@ -630,13 +670,13 @@ const SPREAD_ENDINGS = { scatter: { narrow: true }, web: { narrow: false } };
  *   spreadIndex is the formation laid out in the spread frame, or -1;
  *   spreadsOnNarrow says whether it spreads on narrow screens too.
  */
-export function createFormations({ count, name, fontFamily, ending = DEFAULT_ENDING }) {
+export function createFormations({ count, name, fontFamily, ending = DEFAULT_ENDING, aspect = DESIGN_WIDTH / DESIGN_HEIGHT }) {
   const random = createRandom(SEED);
   const builders = [createRawData, createTable, createDashboard, createModel, ENDING_BUILDERS[ending] ?? createApp];
 
   const formations = [];
   builders.forEach((build) => {
-    formations.push(build(count, random, { name, fontFamily, previous: formations.at(-1) }));
+    formations.push(build(count, random, { name, fontFamily, aspect, previous: formations.at(-1) }));
   });
 
   const positions = formations.map((points) => {

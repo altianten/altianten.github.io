@@ -50,6 +50,7 @@ export const profile = {
   cv: { en: "cv/altian-cv-en.pdf", id: "cv/altian-cv-id.pdf" },
 
   // What the hero animation turns into at the end of its loop:
+  //   "grid"   the points burst out and settle into a dot grid over the whole hero
   //   "scatter" no shape: the points burst out over the whole hero
   //   "app"    a finished app window (sidebar, KPI cards, charts)
   //   "web"    a website made of points, spread over the whole hero
@@ -57,7 +58,7 @@ export const profile = {
   //   "growth" a rising trend line
   //   "name"   the name above, written in particles
   // In dev, add ?ending=logo (etc.) to the URL to try one without editing this.
-  heroEnding: "scatter",
+  heroEnding: "grid",
 
   bio: {
     en: [

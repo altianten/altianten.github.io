@@ -37,6 +37,7 @@ export const id = {
       model: "Model",
     },
     endings: {
+      grid: "Tertata",
       scatter: "Di mana-mana",
       app: "Dipakai",
       web: "Online",

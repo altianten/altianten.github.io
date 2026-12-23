@@ -34,9 +34,8 @@ uniform vec2 uSpreadCenter;
 uniform vec2 uSpreadHalf;
 uniform vec2 uHalfViewport;   // half the canvas size, CSS px
 uniform int uSpreadIndex;     // formation in the spread frame, or -1
-uniform vec4 uMaskA;          // rects (min x, min y, max x, max y) over the page copy:
-uniform vec4 uMaskB;          // spread points dim there so the text stays readable
-uniform vec4 uMaskC;
+uniform vec4 uMasks[4];       // rects (min x, min y, max x, max y) over the page copy:
+                              // spread points dim there so the text stays readable
 uniform vec2 uPointer;        // field space
 uniform float uPointerStrength;
 uniform float uPointSize;
@@ -49,7 +48,10 @@ out float vFade;
 const float STAGGER = 0.35;
 const float PI = 3.14159265;
 const float MASK_SOFTNESS = 32.0; // px
-const float MASK_FADE = 0.16;     // what's left of a point behind the copy
+// Behind the copy most points drop out and the few that stay are faint.
+// Dropping, not just fading, matters where points stack, as in grid dots.
+const float MASK_KEEP = 0.15;     // share of points that stay
+const float MASK_FADE = 0.35;     // their opacity
 
 vec2 formation(int index) {
   if (index == 0) return aFormation0;
@@ -113,8 +115,10 @@ void main() {
   gl_Position = vec4(position / uHalfViewport, 0.0, 1.0);
 
   float spread = mix(float(uFrom == uSpreadIndex), float(uTo == uSpreadIndex), eased);
-  float covered = max(max(insideRect(uMaskA, position), insideRect(uMaskB, position)), insideRect(uMaskC, position));
-  vFade = mix(1.0, MASK_FADE, covered * spread);
+  float covered = 0.0;
+  for (int index = 0; index < 4; index++) covered = max(covered, insideRect(uMasks[index], position));
+  float kept = aSeed.y < MASK_KEEP ? MASK_FADE : 0.0;
+  vFade = mix(1.0, kept, covered * spread);
 
   vAccent = mix(accentWeight(uFrom), accentWeight(uTo), eased);
   vAlpha = 0.55 + aSeed.z * 0.45;

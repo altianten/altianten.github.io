@@ -37,6 +37,7 @@ export const en = {
       model: "Model",
     },
     endings: {
+      grid: "In order",
       scatter: "Everywhere",
       app: "In use",
       web: "Live",
