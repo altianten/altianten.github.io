@@ -30,6 +30,7 @@ export const id = {
     lede: "Aku membangun website, dashboard, dan tools AI untuk sekolah, UMKM, dan tim.",
     ctaWork: "Lihat karya",
     ctaContact: "Hubungi aku",
+    remote: "Remote, dari mana saja",
     steps: {
       raw: "Data mentah",
       table: "Tabel rapi",

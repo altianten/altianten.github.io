@@ -96,18 +96,22 @@
 }
 
 .hero__status-place {
-  display: inline-flex;
-  gap: 0.4em;
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  column-gap: 0.4em;
+  padding-left: calc(0.5rem + 0.6em);
   color: var(--color-ink-muted);
-}
-
-.hero__status-place::before {
-  content: "·";
 }
 
 .hero__status-time {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.hero__status-time::before {
+  content: "·";
+  margin-right: 0.4em;
 }
 
 /* Copy ---------------------------------------------------------------------------- */
@@ -314,16 +318,6 @@
   .hero__caption {
     grid-row: 2;
     width: 100%;
-  }
-
-  /* City and time get their own line, aligned with the text above. */
-  .hero__status-place {
-    flex-basis: 100%;
-    padding-left: calc(0.5rem + 0.6em);
-  }
-
-  .hero__status-place::before {
-    content: none;
   }
 
   .hero__copy {

@@ -30,6 +30,7 @@ export const en = {
     lede: "I build websites, dashboards and AI tools for schools, small businesses and teams.",
     ctaWork: "See the work",
     ctaContact: "Get in touch",
+    remote: "Remote, anywhere",
     steps: {
       raw: "Raw data",
       table: "Clean table",
