@@ -322,8 +322,15 @@
 
 /* Experience ---------------------------------------------------------------------- */
 
+/* Earlier and side roles, right under the current one and in the same shape:
+   title on the left; dates, role, place and details on the right. */
 .about__experience {
-  margin-top: var(--space-2xl);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  column-gap: var(--space-2xl);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-line);
 }
 
 .about__experience[hidden] {
@@ -331,16 +338,20 @@
 }
 
 .experience-list {
-  margin-top: var(--space-sm);
+  grid-column: 2;
 }
 
 .experience-item {
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: var(--column-gap);
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  padding-block: var(--space-sm);
-  border-bottom: 1px solid var(--color-line);
+  gap: var(--space-3xs) var(--space-sm);
+}
+
+.experience-item + .experience-item {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-line);
 }
 
 .experience-item__period,
@@ -349,13 +360,20 @@
   color: var(--color-ink-muted);
 }
 
+/* The dates sit on their own line above the role, as in the Now block. */
+.experience-item__period {
+  flex-basis: 100%;
+  order: -1;
+}
+
 .experience-item__role {
+  font-family: var(--font-display);
   font-size: var(--text-md);
   font-weight: 500;
 }
 
 .experience-item__details {
-  grid-column: 2 / -1;
+  flex-basis: 100%;
   margin-top: var(--space-xs);
 }
 
@@ -393,6 +411,15 @@
   .now__body {
     grid-column: 1;
     grid-row: auto;
+    margin-top: var(--space-md);
+  }
+
+  .about__experience {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .experience-list {
+    grid-column: 1;
     margin-top: var(--space-md);
   }
 
@@ -454,14 +481,5 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     grid-auto-flow: row;
-  }
-
-  .experience-item {
-    grid-template-columns: 1fr;
-    row-gap: var(--space-3xs);
-  }
-
-  .experience-item__details {
-    grid-column: 1;
   }
 }
