@@ -1,7 +1,7 @@
 /**
  * Builds the files the site links to but can't render itself:
  *   public/og-image.png          link preview for WhatsApp, LinkedIn, X…
- *   public/<profile.cv.en>       CV in English   (e.g. public/cv/altian-cv-en.pdf)
+ *   public/<profile.cv.en>       CV in English   (e.g. public/cv/muhammad-septian-nugroho-cv-en.pdf)
  *   public/<profile.cv.id>       CV in Indonesian
  *
  * Run `npm run assets` after changing profile.js, projects.js or skills.js.

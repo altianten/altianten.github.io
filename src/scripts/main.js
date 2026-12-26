@@ -1,7 +1,3 @@
-/**
- * Entry point. Each feature lives in its own module under ./features and is
- * wired up here with the elements it owns.
- */
 import { profile } from "../content/profile.js";
 import { select, selectAll } from "./core/dom.js";
 import { initAbout } from "./features/about.js";
@@ -20,7 +16,6 @@ import { initThemeToggle } from "./features/theme.js";
 
 const FONT_WAIT_LIMIT_MS = 1200;
 
-/** Resolve when web fonts are ready, but never hold the page back for long. */
 const whenFontsReady = () =>
   Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, FONT_WAIT_LIMIT_MS))]);
 
@@ -47,6 +42,12 @@ function boot() {
 
   initAbout({
     bio: select("[data-about-bio]"),
+    now: {
+      section: select("[data-now-section]"),
+      updated: select("[data-now-updated]"),
+      summary: select("[data-now-summary]"),
+      list: select("[data-now-list]"),
+    },
     usage: select("[data-about-usage]"),
     usageNote: select("[data-about-usage-note]"),
     usageExtra: select("[data-about-usage-extra]"),

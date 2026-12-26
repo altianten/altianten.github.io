@@ -86,6 +86,8 @@ export const id = {
     mixNote: "Dari {total} proyek sejauh ini.",
     countOf: "{count} dari {total}",
     principlesTitle: "Cara aku bekerja",
+    nowTitle: "Yang sedang kukerjakan",
+    nowUpdated: "Diperbarui {date}",
     experienceTitle: "Pengalaman",
   },
   contact: {
@@ -103,7 +105,7 @@ export const id = {
   },
   composer: {
     title: "Tulis pesan",
-    greetingLead: "Halo Altian, aku",
+    greetingLead: "Halo Ian, aku",
     needsLead: "Aku butuh bantuan untuk",
     needs: {
       website: "Website",
@@ -123,8 +125,8 @@ export const id = {
     hint: "Pesannya terbuka di WhatsApp atau aplikasi emailmu, tinggal kirim. Halaman ini tidak mengirim apa pun.",
     emailSubject: "Tanya soal proyek",
     message: {
-      greeting: "Halo Altian,",
-      greetingNamed: "Halo Altian, aku {name}.",
+      greeting: "Halo Ian,",
+      greetingNamed: "Halo Ian, aku {name}.",
       needs: "Aku butuh bantuan untuk {list}.",
       fallback: "Aku mau ngobrol soal proyek.",
     },

@@ -9,17 +9,17 @@
       meta.* in src/i18n/en.js; profile.js swaps title and description to the
       visitor's language once the page runs. %VITE_SITE_URL% comes from .env.
     -->
-    <title>Altian, full-stack data analyst</title>
-    <meta name="description" content="Portfolio of Altian, a full-stack data analyst. Data analysis, dashboards, machine learning, AI tools and websites, with the story behind each one." />
+    <title>Ian, full-stack data analyst</title>
+    <meta name="description" content="Portfolio of Ian, a full-stack data analyst. Data analysis, dashboards, machine learning, AI tools and websites, with the story behind each one." />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Altian" />
-    <meta property="og:title" content="Altian, full-stack data analyst" />
+    <meta property="og:site_name" content="Ian" />
+    <meta property="og:title" content="Ian, full-stack data analyst" />
     <meta property="og:description" content="Data analysis, dashboards, machine learning, AI tools and websites, with the story behind each one." />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Altian, full-stack data analyst, beside a small dot chart." />
+    <meta property="og:image:alt" content="Ian, full-stack data analyst, beside a small dot chart." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="id_ID" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -42,9 +42,7 @@
           root.dataset.theme = theme === "light" ? "light" : "dark";
           root.lang = lang === "en" || lang === "id" ? lang : /^id\b/i.test(navigator.language) ? "id" : "en";
         } catch (error) {
-          /* Storage can be blocked (private mode). Defaults above still apply. */
         }
-        // Safety net: never keep the page hidden if the app script fails to load.
         setTimeout(function () {
           root.classList.remove("is-booting");
         }, 2500);
@@ -180,6 +178,15 @@
           </header>
 
           <div class="about__bio" data-about-bio></div>
+
+          <section class="now" aria-labelledby="now-title" data-now-section>
+            <h3 class="about__heading" id="now-title" data-i18n="about.nowTitle"></h3>
+            <p class="now__updated" data-now-updated></p>
+            <div class="now__body">
+              <p class="now__summary" data-now-summary></p>
+              <ul class="now__list" data-now-list></ul>
+            </div>
+          </section>
 
           <!-- Figures below are computed from src/content/projects.js, so they update as work is added. -->
           <div class="about__data">

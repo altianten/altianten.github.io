@@ -83,12 +83,23 @@ function renderProject(project, lang) {
   </article>`;
 }
 
+/** What I'm working on now, shown under the current (first) role. */
+function renderNow(lang) {
+  const { short, projects: nowProjects } = profile.now;
+  if (nowProjects.length === 0) return "";
+  const names = nowProjects.map(({ name }) => escapeHtml(name)).join(", ");
+  return `<p class="experience__now">${escapeHtml(localize(short, lang))}: ${names}.</p>`;
+}
+
 function renderExperience(lang) {
   return profile.experience
     .map(
-      ({ period, role, place }) => `<div class="experience">
+      ({ period, role, place }, index) => `<div class="experience">
         <span class="experience__period">${escapeHtml(localize(period, lang))}</span>
-        <span><strong>${escapeHtml(localize(role, lang))}</strong>, ${escapeHtml(localize(place, lang))}</span>
+        <div>
+          <p><strong>${escapeHtml(localize(role, lang))}</strong>, ${escapeHtml(localize(place, lang))}</p>
+          ${index === 0 ? renderNow(lang) : ""}
+        </div>
       </div>`,
     )
     .join("");
@@ -130,7 +141,7 @@ export function renderCv(lang, { siteUrl = "", date = new Date() } = {}) {
 <html lang="${lang}">
 <head>
 <meta charset="utf-8" />
-<title>${escapeHtml(profile.name)} · CV</title>
+<title>${escapeHtml(profile.fullName ?? profile.name)} · CV</title>
 <style>
   ${FONT_FACES}
   @page { size: A4; margin: 14mm 15mm 14mm; }
@@ -147,11 +158,11 @@ export function renderCv(lang, { siteUrl = "", date = new Date() } = {}) {
   strong { font-weight: 600; }
   p + p { margin-top: 0.3em; }
 
-  .head { display: flex; justify-content: space-between; align-items: end; gap: 12mm; padding-bottom: 5mm; border-bottom: 1px solid ${COLORS.paper300}; }
-  .head__name { font-family: "Funnel Display", sans-serif; font-size: 30pt; font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 8mm; padding-bottom: 5mm; border-bottom: 1px solid ${COLORS.paper300}; }
+  .head__name { font-family: "Funnel Display", sans-serif; font-size: 22pt; white-space: nowrap; font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
   .head__role { margin-top: 2.5mm; font-size: 12pt; font-weight: 500; }
   .head__place { margin-top: 1mm; color: ${COLORS.inkTextSoft}; }
-  .head__contacts { list-style: none; text-align: right; color: ${COLORS.inkTextSoft}; }
+  .head__contacts { list-style: none; text-align: right; white-space: nowrap; color: ${COLORS.inkTextSoft}; }
   .head__contacts a { color: ${COLORS.inkBlue950}; }
 
   .section { display: grid; grid-template-columns: 32mm 1fr; gap: 6mm; padding-top: 4.5mm; }
@@ -184,6 +195,7 @@ export function renderCv(lang, { siteUrl = "", date = new Date() } = {}) {
   .experience { display: grid; grid-template-columns: 30mm 1fr; gap: 4mm; }
   .experience + .experience { margin-top: 1.5mm; }
   .experience__period { color: ${COLORS.inkTextSoft}; }
+  .experience__now { margin-top: 0.6mm; color: ${COLORS.inkTextSoft}; }
 
   .approach { list-style: none; display: grid; gap: 1mm; }
 
@@ -193,7 +205,7 @@ export function renderCv(lang, { siteUrl = "", date = new Date() } = {}) {
 <body>
   <header class="head">
     <div>
-      <h1 class="head__name">${escapeHtml(profile.name)}</h1>
+      <h1 class="head__name">${escapeHtml(profile.fullName ?? profile.name)}</h1>
       <p class="head__role">${escapeHtml(localize(profile.role, lang))}</p>
       <p class="head__place">${escapeHtml(localize(profile.location, lang))}</p>
     </div>

@@ -1,5 +1,6 @@
 /**
- * About section: bio, two small dot charts, the working process and experience.
+ * About section: bio, what I'm working on now, two small dot charts, the
+ * working process and experience.
  *
  * - Skills: one row per skill in src/content/skills.js, dots filled up to its
  *   level, plus how many projects use it (counted from each project's stack).
@@ -108,19 +109,43 @@ function createStep({ lead, text }, index) {
  *   bio: HTMLElement,
  *   usage: HTMLElement, usageNote: HTMLElement, usageExtra: HTMLElement,
  *   mix: HTMLElement, mixNote: HTMLElement,
+ *   now: { section: HTMLElement, updated: HTMLElement, summary: HTMLElement, list: HTMLElement },
  *   principles: HTMLElement,
  *   experience: HTMLElement, experienceSection: HTMLElement,
  * }} elements
  */
-export function initAbout({ bio, usage, usageNote, usageExtra, mix, mixNote, principles, experience, experienceSection }) {
+export function initAbout({
+  bio,
+  now,
+  usage,
+  usageNote,
+  usageExtra,
+  mix,
+  mixNote,
+  principles,
+  experience,
+  experienceSection,
+}) {
   const total = projects.length;
   const rankedSkills = rankSkills();
   const uncoveredTools = findUncoveredTools();
+  now.section.hidden = profile.now.projects.length === 0;
   experienceSection.hidden = profile.experience.length === 0;
   usageExtra.hidden = uncoveredTools.length === 0;
 
   const render = () => {
     bio.replaceChildren(...localize(profile.bio).map((paragraph) => createElement("p", { text: paragraph })));
+
+    now.updated.textContent = t("about.nowUpdated", { date: localize(profile.now.updated) });
+    now.summary.textContent = localize(profile.now.summary);
+    now.list.replaceChildren(
+      ...profile.now.projects.map(({ name, note }) =>
+        createElement("li", { className: "now__item" }, [
+          createElement("span", { className: "now__name", text: name }),
+          ...(note ? [createElement("span", { className: "now__note", text: localize(note) })] : []),
+        ]),
+      ),
+    );
 
     renderRows(
       usage,

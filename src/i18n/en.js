@@ -86,6 +86,8 @@ export const en = {
     mixNote: "Out of {total} projects so far.",
     countOf: "{count} of {total}",
     principlesTitle: "How I work",
+    nowTitle: "What I'm working on",
+    nowUpdated: "Updated {date}",
     experienceTitle: "Experience",
   },
   contact: {
@@ -103,7 +105,7 @@ export const en = {
   },
   composer: {
     title: "Write me a message",
-    greetingLead: "Hi Altian, this is",
+    greetingLead: "Hi Ian, this is",
     needsLead: "I need help with",
     needs: {
       website: "Website",
@@ -123,8 +125,8 @@ export const en = {
     hint: "The message opens in WhatsApp or your email app, ready to send. Nothing is sent from this page.",
     emailSubject: "Project enquiry",
     message: {
-      greeting: "Hi Altian,",
-      greetingNamed: "Hi Altian, this is {name}.",
+      greeting: "Hi Ian,",
+      greetingNamed: "Hi Ian, this is {name}.",
       needs: "I need help with {list}.",
       fallback: "I'd like to talk about a project.",
     },

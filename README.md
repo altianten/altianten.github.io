@@ -31,7 +31,7 @@ Project screenshots go in `public/work/` (webp, ~16:10, 1600px+), then set `imag
 
 ## Assets
 
-`npm run assets` renders `public/og-image.png` and `public/cv/altian-cv-{en,id}.pdf` from the content files with headless Chrome/Edge (see `tools/`). Rerun it after changing the profile, projects or skills. Set `BROWSER_PATH` if it can't find a browser.
+`npm run assets` renders `public/og-image.png` and `public/cv/muhammad-septian-nugroho-cv-{en,id}.pdf` from the content files with headless Chrome/Edge (see `tools/`). Rerun it after changing the profile, projects or skills. Set `BROWSER_PATH` if it can't find a browser.
 
 `VITE_SITE_URL` in `.env` is used for the absolute `og:url`/`og:image` and is printed on the CV.
 
