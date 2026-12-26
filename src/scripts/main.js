@@ -45,6 +45,7 @@ function boot() {
     now: {
       section: select("[data-now-section]"),
       updated: select("[data-now-updated]"),
+      role: select("[data-now-role]"),
       summary: select("[data-now-summary]"),
       list: select("[data-now-list]"),
     },

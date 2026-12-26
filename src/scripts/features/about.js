@@ -1,6 +1,6 @@
 /**
- * About section: bio, what I'm working on now, two small dot charts, the
- * working process and experience.
+ * About section: bio, what I'm working on now (the current role), two small
+ * dot charts, the working process and earlier experience.
  *
  * - Skills: one row per skill in src/content/skills.js, dots filled up to its
  *   level, plus how many projects use it (counted from each project's stack).
@@ -104,12 +104,31 @@ function createStep({ lead, text }, index) {
   return step;
 }
 
+/** The current role: who and where, what I'm doing there, and on which projects. */
+function renderNow(elements, { period, role, place, now }) {
+  elements.updated.textContent = t("about.nowUpdated", { date: localize(now.updated) });
+  elements.role.replaceChildren(
+    createElement("span", { className: "now__title", text: localize(role) }),
+    createElement("span", { className: "now__place", text: localize(place) }),
+    createElement("span", { className: "now__period", text: localize(period) }),
+  );
+  elements.summary.textContent = localize(now.summary);
+  elements.list.replaceChildren(
+    ...now.projects.map(({ name, note }) =>
+      createElement("li", { className: "now__item" }, [
+        createElement("span", { className: "now__name", text: name }),
+        ...(note ? [createElement("span", { className: "now__note", text: localize(note) })] : []),
+      ]),
+    ),
+  );
+}
+
 /**
  * @param {{
  *   bio: HTMLElement,
  *   usage: HTMLElement, usageNote: HTMLElement, usageExtra: HTMLElement,
  *   mix: HTMLElement, mixNote: HTMLElement,
- *   now: { section: HTMLElement, updated: HTMLElement, summary: HTMLElement, list: HTMLElement },
+ *   now: { section: HTMLElement, updated: HTMLElement, role: HTMLElement, summary: HTMLElement, list: HTMLElement },
  *   principles: HTMLElement,
  *   experience: HTMLElement, experienceSection: HTMLElement,
  * }} elements
@@ -129,23 +148,17 @@ export function initAbout({
   const total = projects.length;
   const rankedSkills = rankSkills();
   const uncoveredTools = findUncoveredTools();
-  now.section.hidden = profile.now.projects.length === 0;
-  experienceSection.hidden = profile.experience.length === 0;
+  // The role with a `now` gets its own block; the rest stay in Experience.
+  const currentRole = profile.experience.find((entry) => entry.now);
+  const pastRoles = profile.experience.filter((entry) => !entry.now);
+  now.section.hidden = !currentRole;
+  experienceSection.hidden = pastRoles.length === 0;
   usageExtra.hidden = uncoveredTools.length === 0;
 
   const render = () => {
     bio.replaceChildren(...localize(profile.bio).map((paragraph) => createElement("p", { text: paragraph })));
 
-    now.updated.textContent = t("about.nowUpdated", { date: localize(profile.now.updated) });
-    now.summary.textContent = localize(profile.now.summary);
-    now.list.replaceChildren(
-      ...profile.now.projects.map(({ name, note }) =>
-        createElement("li", { className: "now__item" }, [
-          createElement("span", { className: "now__name", text: name }),
-          ...(note ? [createElement("span", { className: "now__note", text: localize(note) })] : []),
-        ]),
-      ),
-    );
+    if (currentRole) renderNow(now, currentRole);
 
     renderRows(
       usage,
@@ -180,7 +193,7 @@ export function initAbout({
     principles.replaceChildren(...profile.principles.map(createStep));
 
     experience.replaceChildren(
-      ...profile.experience.map(({ period, role, place }) =>
+      ...pastRoles.map(({ period, role, place }) =>
         createElement("li", { className: "experience-item" }, [
           createElement("span", { className: "experience-item__period", text: localize(period) }),
           createElement("span", { className: "experience-item__role", text: localize(role) }),

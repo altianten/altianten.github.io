@@ -83,22 +83,20 @@ function renderProject(project, lang) {
   </article>`;
 }
 
-/** What I'm working on now, shown under the current (first) role. */
-function renderNow(lang) {
-  const { short, projects: nowProjects } = profile.now;
-  if (nowProjects.length === 0) return "";
-  const names = nowProjects.map(({ name }) => escapeHtml(name)).join(", ");
-  return `<p class="experience__now">${escapeHtml(localize(short, lang))}: ${names}.</p>`;
+/** One line on what I'm doing in the current role, with its projects. */
+function renderNow(now, lang) {
+  const names = now.projects.map(({ name }) => escapeHtml(name)).join(", ");
+  return `<p class="experience__now">${escapeHtml(localize(now.short, lang))}: ${names}.</p>`;
 }
 
 function renderExperience(lang) {
   return profile.experience
     .map(
-      ({ period, role, place }, index) => `<div class="experience">
+      ({ period, role, place, now }) => `<div class="experience">
         <span class="experience__period">${escapeHtml(localize(period, lang))}</span>
         <div>
           <p><strong>${escapeHtml(localize(role, lang))}</strong>, ${escapeHtml(localize(place, lang))}</p>
-          ${index === 0 ? renderNow(lang) : ""}
+          ${now ? renderNow(now, lang) : ""}
         </div>
       </div>`,
     )

@@ -77,46 +77,6 @@ export const profile = {
     ],
   },
 
-  // What I'm working on right now. Leave `projects` empty to hide the block.
-  // Bump `updated` whenever this changes, so visitors know how fresh it is.
-  now: {
-    updated: { en: "December 2026", id: "Desember 2026" },
-    summary: {
-      en: "At Summit Institute for Development, I'm moving the analysis behind its public health research from SAS to Python, one project at a time, so it's easier to rerun, check and hand over.",
-      id: "Di Summit Institute for Development, aku sedang memindahkan analisis riset kesehatan masyarakatnya dari SAS ke Python, satu proyek demi satu proyek, supaya lebih mudah dijalankan ulang, dicek, dan diteruskan orang lain.",
-    },
-    // One line for the CV, where space is tight. The project names follow it.
-    short: {
-      en: "Migrating analysis from SAS to Python",
-      id: "Migrasi analisis dari SAS ke Python",
-    },
-    // `note` is optional.
-    projects: [
-      {
-        name: "MMS",
-        note: {
-          en: "A multiple micronutrient supplement trial for around 12,000 pregnant women across Lombok.",
-          id: "Uji suplemen multi-mikronutrien untuk sekitar 12.000 ibu hamil di Lombok.",
-        },
-      },
-      { name: "Nextgen" },
-      {
-        name: "KONEKSI",
-        note: {
-          en: "AI research with CSIRO, BRIN and Universitas Mataram that predicts care-seeking and health outcomes.",
-          id: "Riset AI bersama CSIRO, BRIN, dan Universitas Mataram untuk memprediksi pencarian layanan dan hasil kesehatan.",
-        },
-      },
-      {
-        name: "DWS",
-        note: {
-          en: "Dynamic Worker Support, the system that schedules health workers' home visits.",
-          id: "Dynamic Worker Support, sistem yang menjadwalkan kunjungan rumah tenaga kesehatan.",
-        },
-      },
-    ],
-  },
-
   principles: [
     {
       lead: { en: "Start from the content.", id: "Mulai dari isi." },
@@ -141,8 +101,12 @@ export const profile = {
     },
   ],
 
-  // Newest first. Leave empty to hide the Experience block.
-  // Example: { period: { en: "2024 – now", id: "2024 – sekarang" }, role: { en, id }, place: { en, id } }
+  // Newest first. Example:
+  //   { period: { en: "2024 – now", id: "2024 – sekarang" }, role: { en, id }, place: { en, id } }
+  //
+  // Give the current role a `now` and it moves to the "What I'm working on"
+  // block under the bio; the other roles stay in Experience, which hides
+  // itself when nothing is left. Bump `now.updated` whenever `now` changes.
   experience: [
     {
       period: { en: "Apr 2026 – now", id: "Apr 2026 – sekarang" },
@@ -150,6 +114,43 @@ export const profile = {
       place: {
         en: "Summit Institute for Development (public health)",
         id: "Summit Institute for Development (kesehatan masyarakat)",
+      },
+      now: {
+        updated: { en: "December 2026", id: "Desember 2026" },
+        summary: {
+          en: "I'm moving the analysis behind the institute's public health research from SAS to Python, one project at a time, so it's easier to rerun, check and hand over.",
+          id: "Aku sedang memindahkan analisis riset kesehatan masyarakat di sini dari SAS ke Python, satu proyek demi satu proyek, supaya lebih mudah dijalankan ulang, dicek, dan diteruskan orang lain.",
+        },
+        // One line for the CV, where space is tight. The project names follow it.
+        short: {
+          en: "Migrating analysis from SAS to Python",
+          id: "Migrasi analisis dari SAS ke Python",
+        },
+        // `note` is optional.
+        projects: [
+          {
+            name: "MMS",
+            note: {
+              en: "A multiple micronutrient supplement trial for around 12,000 pregnant women across Lombok.",
+              id: "Uji suplemen multi-mikronutrien untuk sekitar 12.000 ibu hamil di Lombok.",
+            },
+          },
+          { name: "Nextgen" },
+          {
+            name: "KONEKSI",
+            note: {
+              en: "AI research with CSIRO, BRIN and Universitas Mataram that predicts care-seeking and health outcomes.",
+              id: "Riset AI bersama CSIRO, BRIN, dan Universitas Mataram untuk memprediksi pencarian layanan dan hasil kesehatan.",
+            },
+          },
+          {
+            name: "DWS",
+            note: {
+              en: "Dynamic Worker Support, the system that schedules health workers' home visits.",
+              id: "Dynamic Worker Support, sistem yang menjadwalkan kunjungan rumah tenaga kesehatan.",
+            },
+          },
+        ],
       },
     },
   ],

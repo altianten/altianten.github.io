@@ -34,8 +34,8 @@
 
 /* Now --------------------------------------------------------------------------- */
 
-/* Same shape as the charts below: title and date in a narrow column on the
-   left, the summary and the projects on the right. */
+/* The current role. Same shape as the charts below: title and date in a
+   narrow column on the left; the role, summary and projects on the right. */
 .now {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
@@ -59,6 +59,34 @@
 .now__body {
   grid-column: 2;
   grid-row: 1 / -1;
+}
+
+.now__role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3xs) var(--space-sm);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.now__title {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.now__place,
+.now__period {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+/* The dates sit on their own line above the title. */
+.now__period {
+  flex-basis: 100%;
+  order: -1;
 }
 
 .now__summary {
