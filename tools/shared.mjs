@@ -62,4 +62,4 @@ export function formatPhone(digits) {
 }
 
 /** Host without protocol, for printing a URL (https://github.com/x → github.com/x). */
-export const displayUrl = (href) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+export const displayUrl = (href) => href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
