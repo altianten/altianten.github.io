@@ -168,7 +168,11 @@ export function renderCv(lang, { siteUrl = "", date = new Date() } = {}) {
   .dot { width: 2.2mm; height: 2.2mm; border-radius: 50%; border: 0.3mm solid ${COLORS.paper400}; }
   .dot--filled { background: ${COLORS.teal700}; border-color: ${COLORS.teal700}; }
 
-  .project { break-inside: avoid; }
+  /* Projects may run onto the next page (no half-empty page 1), but a title
+     never sits alone at the bottom and paragraphs don't split into stray lines. */
+  .project__head { break-after: avoid; }
+  .project p { orphans: 3; widows: 3; }
+  .project__metrics, .project__stack, .project__links { break-before: avoid; }
   .project + .project { margin-top: 3mm; padding-top: 3mm; border-top: 1px solid ${COLORS.paper200}; }
   .project__head { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; margin-bottom: 1mm; }
   .project__title { font-family: "Funnel Display", sans-serif; font-size: 11.5pt; font-weight: 600; letter-spacing: -0.015em; }

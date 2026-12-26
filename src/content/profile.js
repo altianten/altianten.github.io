@@ -97,5 +97,14 @@ export const profile = {
 
   // Newest first. Leave empty to hide the Experience block.
   // Example: { period: { en: "2024 – now", id: "2024 – sekarang" }, role: { en, id }, place: { en, id } }
-  experience: [],
+  experience: [
+    {
+      period: { en: "Apr 2026 – now", id: "Apr 2026 – sekarang" },
+      role: { en: "Data Analyst", id: "Data Analyst" },
+      place: {
+        en: "Summit Institute for Development (public health)",
+        id: "Summit Institute for Development (kesehatan masyarakat)",
+      },
+    },
+  ],
 };
