@@ -354,6 +354,34 @@
   font-weight: 500;
 }
 
+.experience-item__details {
+  grid-column: 2 / -1;
+  margin-top: var(--space-xs);
+}
+
+.experience-item__summary {
+  max-width: 60ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.experience-item__work {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs) var(--space-md);
+  margin-top: var(--space-xs);
+}
+
+/* A plain-text button: a faint underline says it opens something; the
+   accent line from .text-link slides in on hover. */
+.experience-item__case {
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 0.3em;
+}
+
 /* Responsive ------------------------------------------------------------------------- */
 
 @media (max-width: 63.99rem) {
@@ -431,5 +459,9 @@
   .experience-item {
     grid-template-columns: 1fr;
     row-gap: var(--space-3xs);
+  }
+
+  .experience-item__details {
+    grid-column: 1;
   }
 }

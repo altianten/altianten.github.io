@@ -27,10 +27,9 @@ function boot() {
   initLanguageSwitch(select("[data-lang-switch]"));
   initHeader(select("[data-site-header]"));
 
-  initShowcase({
-    root: select("[data-showcase]"),
-    dialog: createProjectDialog(select("[data-project-dialog]")),
-  });
+  const dialog = createProjectDialog(select("[data-project-dialog]"));
+
+  initShowcase({ root: select("[data-showcase]"), dialog });
 
   const log = initLog({
     section: select("#log"),
@@ -57,6 +56,7 @@ function boot() {
     principles: select("[data-principle-list]"),
     experience: select("[data-experience-list]"),
     experienceSection: select("[data-experience-section]"),
+    dialog,
   });
 
   initContact({

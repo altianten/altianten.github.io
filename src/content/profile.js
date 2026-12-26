@@ -103,6 +103,8 @@ export const profile = {
 
   // Newest first. Example:
   //   { period: { en: "2024 – now", id: "2024 – sekarang" }, role: { en, id }, place: { en, id } }
+  // Optional: `summary` ({ en, id }, one sentence), `short` (one line for the CV)
+  // and `work` (project slugs).
   //
   // Give the current role a `now` and it moves to the "What I'm working on"
   // block under the bio; the other roles stay in Experience, which hides
@@ -135,7 +137,6 @@ export const profile = {
               id: "Uji suplemen multi-mikronutrien untuk sekitar 12.000 ibu hamil di Lombok.",
             },
           },
-          { name: "Nextgen" },
           {
             name: "KONEKSI",
             note: {
@@ -152,6 +153,30 @@ export const profile = {
           },
         ],
       },
+    },
+    {
+      period: { en: "Mar 2025 – now", id: "Mar 2025 – sekarang" },
+      role: { en: "Freelancer", id: "Freelancer" },
+      place: { en: "Independent", id: "Mandiri" },
+      summary: {
+        en: "Dashboards, machine learning models, AI tools and websites for a university, a vocational school, small businesses and a village tourism community, from the raw data to launch.",
+        id: "Dashboard, model machine learning, tools AI, dan website untuk universitas, SMK, UMKM, sampai komunitas desa wisata, dari data mentah sampai rilis.",
+      },
+      // One line for the CV; its project list follows right after.
+      short: {
+        en: "Dashboards, ML models, AI tools and websites, all in Selected projects.",
+        id: "Dashboard, model ML, tools AI, dan website, ada di Proyek pilihan.",
+      },
+      // Slugs from projects.js; each name opens its case study.
+      work: [
+        "edutrack",
+        "arunika-portfolio",
+        "tingkir-lor",
+        "salesvision",
+        "studentdrop",
+        "marketpulse",
+        "competitor-intelligence-agent",
+      ],
     },
   ],
 };

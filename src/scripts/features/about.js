@@ -104,6 +104,33 @@ function createStep({ lead, text }, index) {
   return step;
 }
 
+/** What a past role involved: one sentence, then its projects, each opening its case study. */
+function createRoleDetails(summary, work = []) {
+  const items = work
+    .map((slug) => projects.findIndex((project) => project.slug === slug))
+    .filter((index) => index !== -1)
+    .map((index) => {
+      const title = localize(projects[index].title);
+      return createElement("li", {}, [
+        createElement("button", {
+          className: "experience-item__case text-link",
+          text: title,
+          attributes: {
+            type: "button",
+            "data-open-case": String(index),
+            "aria-haspopup": "dialog",
+            "aria-label": t("work.openCaseFor", { title }),
+          },
+        }),
+      ]);
+    });
+
+  return createElement("div", { className: "experience-item__details" }, [
+    ...(summary ? [createElement("p", { className: "experience-item__summary", text: localize(summary) })] : []),
+    ...(items.length ? [createElement("ul", { className: "experience-item__work" }, items)] : []),
+  ]);
+}
+
 /** The current role: who and where, what I'm doing there, and on which projects. */
 function renderNow(elements, { period, role, place, now }) {
   elements.updated.textContent = t("about.nowUpdated", { date: localize(now.updated) });
@@ -131,6 +158,7 @@ function renderNow(elements, { period, role, place, now }) {
  *   now: { section: HTMLElement, updated: HTMLElement, role: HTMLElement, summary: HTMLElement, list: HTMLElement },
  *   principles: HTMLElement,
  *   experience: HTMLElement, experienceSection: HTMLElement,
+ *   dialog: ReturnType<typeof import("./project-dialog.js").createProjectDialog>,
  * }} elements
  */
 export function initAbout({
@@ -144,6 +172,7 @@ export function initAbout({
   principles,
   experience,
   experienceSection,
+  dialog,
 }) {
   const total = projects.length;
   const rankedSkills = rankSkills();
@@ -193,15 +222,21 @@ export function initAbout({
     principles.replaceChildren(...profile.principles.map(createStep));
 
     experience.replaceChildren(
-      ...pastRoles.map(({ period, role, place }) =>
+      ...pastRoles.map(({ period, role, place, summary, work }) =>
         createElement("li", { className: "experience-item" }, [
           createElement("span", { className: "experience-item__period", text: localize(period) }),
           createElement("span", { className: "experience-item__role", text: localize(role) }),
           createElement("span", { className: "experience-item__place", text: localize(place) }),
+          ...(summary || work ? [createRoleDetails(summary, work)] : []),
         ]),
       ),
     );
   };
+
+  experience.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-open-case]");
+    if (button) dialog.open(projects[Number(button.dataset.openCase)]);
+  });
 
   render();
   onLanguageChange(render);

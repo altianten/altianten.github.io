@@ -86,17 +86,18 @@ function renderProject(project, lang) {
 /** One line on what I'm doing in the current role, with its projects. */
 function renderNow(now, lang) {
   const names = now.projects.map(({ name }) => escapeHtml(name)).join(", ");
-  return `<p class="experience__now">${escapeHtml(localize(now.short, lang))}: ${names}.</p>`;
+  return `<p class="experience__detail">${escapeHtml(localize(now.short, lang))}: ${names}.</p>`;
 }
 
 function renderExperience(lang) {
   return profile.experience
     .map(
-      ({ period, role, place, now }) => `<div class="experience">
+      ({ period, role, place, now, short }) => `<div class="experience">
         <span class="experience__period">${escapeHtml(localize(period, lang))}</span>
         <div>
           <p><strong>${escapeHtml(localize(role, lang))}</strong>, ${escapeHtml(localize(place, lang))}</p>
           ${now ? renderNow(now, lang) : ""}
+          ${!now && short ? `<p class="experience__detail">${escapeHtml(localize(short, lang))}</p>` : ""}
         </div>
       </div>`,
     )
@@ -190,10 +191,10 @@ export function renderCv(lang, { siteUrl = "", date = new Date() } = {}) {
   .project__metrics strong { color: ${COLORS.inkBlue950}; }
   .project__stack, .project__links { color: ${COLORS.inkTextSoft}; }
 
-  .experience { display: grid; grid-template-columns: 30mm 1fr; gap: 4mm; }
+  .experience { display: grid; grid-template-columns: 31mm 1fr; gap: 4mm; }
   .experience + .experience { margin-top: 1.5mm; }
-  .experience__period { color: ${COLORS.inkTextSoft}; }
-  .experience__now { margin-top: 0.6mm; color: ${COLORS.inkTextSoft}; }
+  .experience__period { color: ${COLORS.inkTextSoft}; white-space: nowrap; }
+  .experience__detail { margin-top: 0.6mm; color: ${COLORS.inkTextSoft}; }
 
   .approach { list-style: none; display: grid; gap: 1mm; }
 
