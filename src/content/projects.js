@@ -369,6 +369,7 @@ export const projects = [
       id: "Agen AI yang sepenuhnya terkontainerisasi, mampu memproses laporan kompetitor 129 halaman, mengekstrak intelijen terstruktur, dan menjawab pertanyaan seperti “Game apa yang memimpin jumlah unduhan di Indonesia?” lewat REST API yang rapi.",
     },
     stack: ["Python", "FastAPI", "LangChain", "ChromaDB", "Gemini API", "Pydantic", "SQLite", "Docker"],
+    image: "work/competitor-intelligence-agent.webp",
     cover: { pattern: "grid", tone: "accent" },
   },
 ];
