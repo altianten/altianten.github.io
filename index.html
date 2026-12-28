@@ -246,17 +246,42 @@
 
             <label class="letter__story">
               <span class="visually-hidden" data-i18n="composer.detailsLabel"></span>
-              <textarea class="letter__textarea" id="composer-details" name="details" rows="3" data-i18n-attr="placeholder:composer.detailsPlaceholder"></textarea>
+              <textarea class="letter__textarea" id="composer-details" name="details" rows="3" maxlength="2000" data-i18n-attr="placeholder:composer.detailsPlaceholder"></textarea>
             </label>
 
-            <div class="letter__send">
-              <a class="button button--primary" data-composer-whatsapp target="_blank" rel="noopener noreferrer">
+            <!-- Shown only when the contact API is configured (VITE_API_URL). -->
+            <p class="letter__line letter__line--reply" data-composer-api-only hidden>
+              <span data-i18n="composer.replyLead"></span>
+              <label class="letter__blank">
+                <span class="visually-hidden" data-i18n="composer.replyLabel"></span>
+                <input class="letter__input" id="composer-reply" name="reply_to" type="text" inputmode="email" autocomplete="email" maxlength="120" spellcheck="false" data-i18n-attr="placeholder:composer.replyPlaceholder" />
+              </label><span aria-hidden="true">.</span>
+            </p>
+
+            <!-- Left empty by people; bots that fill every field give themselves away. -->
+            <div class="letter__trap" aria-hidden="true">
+              <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+            </div>
+
+            <div class="letter__send" data-composer-send>
+              <button class="button button--primary" type="submit" data-composer-submit data-composer-api-only hidden>
+                <span data-composer-submit-label data-i18n="composer.send"></span>
+              </button>
+              <a class="button button--primary" data-composer-whatsapp data-composer-link-only target="_blank" rel="noopener noreferrer">
                 <span data-i18n="composer.sendWhatsApp">Send on WhatsApp</span>
               </a>
-              <a class="button" data-composer-email>
+              <a class="button" data-composer-email data-composer-link-only>
                 <span data-i18n="composer.sendEmail">Send by email</span>
               </a>
-              <p class="letter__hint" data-i18n="composer.hint"></p>
+              <p class="letter__hint" data-composer-hint></p>
+            </div>
+
+            <p class="letter__status" role="status" aria-live="polite" data-composer-status></p>
+
+            <div class="letter__sent" data-composer-sent hidden tabindex="-1">
+              <p class="letter__sent-title" data-composer-sent-title></p>
+              <p class="letter__sent-text" data-composer-sent-text></p>
+              <button class="button" type="button" data-composer-reset><span data-i18n="composer.writeAnother"></span></button>
             </div>
           </form>
 
@@ -282,14 +307,38 @@
       </section>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" data-site-footer>
       <div class="site-footer__inner container">
-        <p class="site-footer__credit" data-footer-credit></p>
-        <p class="site-footer__place">
-          <span data-profile="location"></span>
-          <time class="site-footer__time" data-clock></time>
-        </p>
-        <a class="site-footer__top text-link" href="#top" data-i18n="footer.backToTop">Back to top</a>
+        <p class="site-footer__statement" data-i18n="footer.statement"></p>
+
+        <nav class="site-footer__group site-footer__group--site" aria-labelledby="footer-site-title">
+          <h2 class="site-footer__heading" id="footer-site-title" data-i18n="footer.siteTitle"></h2>
+          <ul class="site-footer__list">
+            <li><a class="text-link" href="#work" data-i18n="nav.work">Work</a></li>
+            <li data-nav-item="log"><a class="text-link" href="#log" data-i18n="nav.log">Log</a></li>
+            <li><a class="text-link" href="#about" data-i18n="nav.about">About</a></li>
+            <li><a class="text-link" href="#contact" data-i18n="nav.contact">Contact</a></li>
+          </ul>
+        </nav>
+
+        <div class="site-footer__group site-footer__group--elsewhere">
+          <h2 class="site-footer__heading" data-i18n="footer.elsewhereTitle"></h2>
+          <ul class="site-footer__list" data-footer-links></ul>
+        </div>
+
+        <div class="site-footer__group site-footer__group--colophon">
+          <h2 class="site-footer__heading" data-i18n="footer.colophonTitle"></h2>
+          <p class="site-footer__colophon" data-footer-colophon></p>
+        </div>
+
+        <div class="site-footer__base">
+          <p class="site-footer__credit" data-footer-credit></p>
+          <p class="site-footer__place">
+            <span data-profile="location"></span>
+            <time class="site-footer__time" data-clock></time>
+          </p>
+          <a class="site-footer__top text-link" href="#top" data-i18n="footer.backToTop">Back to top</a>
+        </div>
       </div>
     </footer>
 

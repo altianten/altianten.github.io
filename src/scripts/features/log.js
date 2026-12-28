@@ -39,17 +39,17 @@ function countByKind(kind) {
 /**
  * @param {{
  *   section: HTMLElement,
- *   navItem: HTMLElement | null,
+ *   navItems: HTMLElement[],
  *   list: HTMLElement,
  *   filters: HTMLElement,
  *   emptyMessage: HTMLElement,
  * }} elements
  */
-export function initLog({ section, navItem, list, filters, emptyMessage }) {
-  // Nothing logged yet: hide the section and its menu link entirely.
+export function initLog({ section, navItems, list, filters, emptyMessage }) {
+  // Nothing logged yet: hide the section and its links (header and footer) entirely.
   if (sortedEntries.length === 0) {
     section.hidden = true;
-    if (navItem) navItem.hidden = true;
+    navItems.forEach((item) => (item.hidden = true));
     return { refreshLayout: () => {} };
   }
 

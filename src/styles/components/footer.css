@@ -1,15 +1,81 @@
 /* ==========================================================================
-   Footer
+   Footer: a closing line in display type, three small columns
+   (this site, elsewhere, how it's made), then a base row with the time.
    ========================================================================== */
 
 .site-footer__inner {
   display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+  row-gap: var(--space-xl);
+  padding-block: var(--space-2xl) var(--space-md);
+}
+
+.site-footer__statement {
+  grid-column: 1 / span 6;
+  grid-row: 1;
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Link columns sit to the right across both rows; the colophon sits under the statement. */
+.site-footer__group {
+  grid-row: 1 / span 2;
+  grid-column: span 2;
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+}
+
+.site-footer__group--site {
+  grid-column: 9 / span 2;
+}
+
+.site-footer__group--elsewhere {
+  grid-column: 11 / span 2;
+}
+
+.site-footer__group--colophon {
+  grid-row: 2;
+  grid-column: 1 / span 4;
+}
+
+.site-footer__heading {
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+
+.site-footer__list {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2xs);
+  font-weight: 500;
+}
+
+.site-footer__colophon {
+  max-width: 38ch;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--color-ink-muted);
+}
+
+.site-footer__base {
+  grid-column: 1 / -1;
+  display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--space-sm);
-  padding-block: var(--space-md);
+  padding-top: var(--space-md);
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
+  border-top: 1px solid var(--color-line);
 }
 
 .site-footer__place {
@@ -29,8 +95,36 @@
   color: var(--color-ink);
 }
 
+@media (max-width: 63.99rem) {
+  .site-footer__statement {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer__group,
+  .site-footer__group--site,
+  .site-footer__group--elsewhere,
+  .site-footer__group--colophon {
+    grid-row: auto;
+    grid-column: span 3;
+  }
+
+  .site-footer__group--colophon {
+    grid-column: span 6;
+  }
+}
+
 @media (max-width: 47.99rem) {
-  .site-footer__inner {
+  .site-footer__group,
+  .site-footer__group--site,
+  .site-footer__group--elsewhere {
+    grid-column: span 6;
+  }
+
+  .site-footer__group--colophon {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer__base {
     grid-template-columns: 1fr auto;
   }
 

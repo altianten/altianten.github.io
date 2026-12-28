@@ -149,7 +149,7 @@
 /* Letter -------------------------------------------------------------------------------- */
 
 .letter {
-  grid-column: 1 / span 8;
+  grid-column: 1 / span 7;
   padding-top: var(--space-lg);
   border-top: 1px solid var(--color-line);
 }
@@ -290,12 +290,103 @@
   display: none;
 }
 
+/* The reply line sits under the story, back in the letter's voice. */
+.letter__line--reply {
+  margin-top: var(--space-md);
+}
+
+.letter__input[aria-invalid] {
+  border-bottom-color: var(--color-danger);
+}
+
+/* Honeypot: out of sight and out of the tab order. */
+.letter__trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.letter__status {
+  min-height: 1.5em;
+  margin-top: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.letter.has-error .letter__status {
+  color: var(--color-danger);
+}
+
+.letter.is-sending .button--primary {
+  cursor: progress;
+}
+
+/* After sending, the letter folds away and the reply takes its place. */
+.letter.is-sent > :not(.letter__title, .letter__sent) {
+  display: none;
+}
+
+.letter__sent {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-sm);
+  outline: none;
+  animation: letter-sent var(--duration-slow) var(--ease-out);
+}
+
+.letter__sent[hidden] {
+  display: none;
+}
+
+.letter__sent-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+}
+
+.letter__sent-text {
+  max-width: 44ch;
+  font-size: var(--text-md);
+}
+
+@keyframes letter-sent {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
 .letter__hint {
   flex: 1 1 18rem;
   max-width: 40ch;
   margin-left: var(--space-xs);
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
+}
+
+/* Links inside the hint sentence: underlined from the start so they read as links. */
+.letter__hint .text-link {
+  display: inline;
+  padding: 0;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+.letter__hint .text-link::after {
+  content: none;
+}
+
+.letter__hint .text-link:is(:hover, :focus-visible) {
+  text-decoration-color: var(--color-accent);
 }
 
 /* Chips are real checkboxes, visually replaced. */
@@ -347,7 +438,7 @@
 /* Direct -------------------------------------------------------------------------------- */
 
 .direct {
-  grid-column: 10 / -1;
+  grid-column: 9 / -1;
   align-self: start;
   display: grid;
   justify-items: start;
@@ -380,7 +471,6 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  overflow-wrap: anywhere;
 }
 
 .direct__email-address::after {
@@ -455,6 +545,10 @@
 
   .letter__input:not(:placeholder-shown) + .letter__cue {
     transform: none;
+  }
+
+  .letter__sent {
+    animation: none;
   }
 }
 

@@ -61,6 +61,10 @@
   --mint-300: #8fd3c0;
   --teal-700: #1c7362;
 
+  /* Only for form errors; never decorative. */
+  --brick-600: #a23b3b;
+  --rose-300: #f0a6a0;
+
   /* Typography ------------------------------------------------------------- */
   --font-display: "Funnel Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-text: "Funnel Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -142,6 +146,7 @@
   --color-line-strong: var(--paper-400);
   --color-accent: var(--teal-700);
   --color-on-accent: var(--paper-0);
+  --color-danger: var(--brick-600);
   --color-focus: var(--teal-700);
   --color-shadow: rgb(17 26 43 / 0.14);
   --color-backdrop: rgb(17 26 43 / 0.38);
@@ -162,6 +167,7 @@
   --color-line-strong: var(--ink-blue-700);
   --color-accent: var(--mint-300);
   --color-on-accent: var(--ink-blue-950);
+  --color-danger: var(--rose-300);
   --color-focus: var(--mint-300);
   --color-shadow: rgb(0 0 0 / 0.45);
   --color-backdrop: rgb(6 10 18 / 0.66);

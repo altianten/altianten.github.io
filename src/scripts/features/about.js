@@ -77,6 +77,7 @@ function describeSkillTools(skill) {
  */
 function renderRows(list, rows, { columns = 2 } = {}) {
   list.style.setProperty("--row-count", String(Math.ceil(rows.length / columns)));
+  list.classList.toggle("dot-chart__rows--single", columns === 1);
   list.replaceChildren(...rows.map((row, index) => createDotRow(row, index)));
 }
 
@@ -95,7 +96,6 @@ function formatProjectCount(count) {
 
 function createStep({ lead, text }, index) {
   const step = createElement("li", { className: "process__step" }, [
-    createElement("span", { className: "process__number", text: String(index + 1).padStart(2, "0") }),
     createElement("span", { className: "process__node", attributes: { "aria-hidden": "true" } }),
     createElement("p", { className: "process__lead", text: localize(lead) }),
     createElement("p", { className: "process__text", text: localize(text) }),

@@ -3,14 +3,20 @@
  * - a strip of the day in my city: one dot per hour, working hours filled,
  *   the current hour marked, plus a line saying whether I'm at my desk
  * - a letter: the message written as a sentence with blanks. Visitors fill in
- *   their name, pick what they need, add a few words, and send it through
- *   WhatsApp or email already filled in. Nothing is sent from the page
- *   itself; it only builds the links.
+ *   their name, pick what they need and add a few words. When VITE_API_URL is
+ *   set, the letter is posted to the contact API (server/) and lands on my
+ *   phone; WhatsApp and email stay available as links. Without it, the page
+ *   only builds WhatsApp and email links with the message filled in.
  * - copy-to-clipboard email and outbound links
  */
 import { profile } from "../../content/profile.js";
-import { createElement, select } from "../core/dom.js";
-import { getLocale, localize, onLanguageChange, t } from "./i18n.js";
+import { API_URL } from "../core/config.js";
+import { createElement, select, selectAll } from "../core/dom.js";
+import { getLanguage, getLocale, onLanguageChange, t } from "./i18n.js";
+import { renderProfileLinks } from "./profile-links.js";
+
+const API_TIMEOUT_MS = 70_000;
+const SLOW_SEND_MS = 3500;
 
 const COPIED_STATE_MS = 2200;
 const STATUS_REFRESH_MS = 60_000;
@@ -100,31 +106,7 @@ function initDayStrip(root) {
   onLanguageChange(update);
 }
 
-// Links -----------------------------------------------------------------------------
-
-/** Outbound links, then the CV for the current language (when profile.cv is set). */
-function renderLinks(container) {
-  const links = profile.links.map(({ label, href }) =>
-    createElement("a", {
-      className: "text-link",
-      text: label,
-      attributes: { href, target: "_blank", rel: "noopener noreferrer" },
-    }),
-  );
-
-  if (profile.cv) {
-    const path = localize(profile.cv);
-    links.push(
-      createElement("a", {
-        className: "text-link",
-        text: t("contact.cv"),
-        attributes: { href: `${import.meta.env.BASE_URL}${path}`, download: path.split("/").pop() },
-      }),
-    );
-  }
-
-  container.replaceChildren(...links.map((link) => createElement("li", {}, [link])));
-}
+// Copy email -------------------------------------------------------------------------
 
 function initCopyEmail(button, status) {
   let resetTimer = 0;
@@ -185,25 +167,175 @@ function composeMessage({ name, needs, details }) {
   return lines.join("\n\n");
 }
 
+/**
+ * Fill a translated sentence whose `{placeholders}` stand for nodes (links), not text.
+ * @param {string} template
+ * @param {Record<string, Node>} nodes
+ */
+function fillWithNodes(template, nodes) {
+  return template.split(/\{(\w+)\}/).map((part, index) => (index % 2 ? nodes[part] ?? part : part));
+}
+
+/** Same rule as the API (server/app/schemas.py): an email address, or a phone number with 8–15 digits. */
+function isReachable(value) {
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) return true;
+  const digits = value.replace(/\D/g, "").length;
+  return /^\+?[\d\s().-]{8,20}$/.test(value) && digits >= 8 && digits <= 15;
+}
+
+/**
+ * Talks to the contact API in server/. Render's free plan sleeps when idle, so the
+ * first request after a quiet spell can take half a minute: `wake` pings it early.
+ */
+function createMessageApi(baseUrl) {
+  let woken = false;
+
+  return {
+    wake() {
+      if (woken) return;
+      woken = true;
+      fetch(`${baseUrl}/health`, { mode: "cors" }).catch(() => {
+        woken = false;
+      });
+    },
+
+    /** @returns {Promise<"sent" | "rate_limited" | "failed">} */
+    async send(payload) {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+      try {
+        const response = await fetch(`${baseUrl}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+        if (response.ok) return "sent";
+        return response.status === 429 ? "rate_limited" : "failed";
+      } catch {
+        return "failed";
+      } finally {
+        window.clearTimeout(timer);
+      }
+    },
+  };
+}
+
 function initComposer(form) {
   const needsContainer = select("[data-composer-needs]", form);
   const whatsappLink = select("[data-composer-whatsapp]", form);
   const emailLink = select("[data-composer-email]", form);
+  const hint = select("[data-composer-hint]", form);
+  const status = select("[data-composer-status]", form);
+  const submitButton = select("[data-composer-submit]", form);
+  const submitLabel = select("[data-composer-submit-label]", form);
+  const sent = select("[data-composer-sent]", form);
   const nameInput = form.elements.namedItem("name");
   const detailsInput = form.elements.namedItem("details");
+  const replyInput = form.elements.namedItem("reply_to");
+  const trapInput = form.elements.namedItem("website");
   const selected = new Set();
 
+  const api = API_URL ? createMessageApi(API_URL) : null;
+  let message = "";
+  let lastSent = null;
+  let errorKey = "";
+
+  // With the API, the form sends itself; WhatsApp and email move into the hint as plain links.
+  selectAll("[data-composer-api-only]", form).forEach((element) => (element.hidden = !api));
+  selectAll("[data-composer-link-only]", form).forEach((element) => (element.hidden = Boolean(api)));
   if (!profile.whatsapp) whatsappLink.hidden = true;
 
+  const whatsappHref = () => `https://wa.me/${profile.whatsapp}?text=${encodeURIComponent(message)}`;
+  const emailHref = () =>
+    `mailto:${profile.email}?subject=${encodeURIComponent(t("composer.emailSubject"))}&body=${encodeURIComponent(message)}`;
+
+  const renderHint = () => {
+    if (!api) {
+      hint.textContent = t("composer.hint");
+      return;
+    }
+    const link = (channel, href, external) =>
+      createElement("a", {
+        className: "text-link",
+        text: t(`composer.${channel}Link`),
+        attributes: {
+          href,
+          "data-composer-alt": channel,
+          ...(external && { target: "_blank", rel: "noopener noreferrer" }),
+        },
+      });
+    const links = { email: link("email", emailHref(), false) };
+    if (profile.whatsapp) links.whatsapp = link("whatsapp", whatsappHref(), true);
+    hint.replaceChildren(...fillWithNodes(t(profile.whatsapp ? "composer.hintApi" : "composer.hintApiEmail"), links));
+  };
+
   const update = () => {
-    const message = composeMessage({
+    message = composeMessage({
       name: nameInput.value.trim(),
       needs: NEEDS.filter((key) => selected.has(key)),
       details: detailsInput.value.trim(),
     });
+    whatsappLink.href = whatsappHref();
+    emailLink.href = emailHref();
+    selectAll("[data-composer-alt]", form).forEach((link) => {
+      link.href = link.dataset.composerAlt === "email" ? emailHref() : whatsappHref();
+    });
+  };
 
-    whatsappLink.href = `https://wa.me/${profile.whatsapp}?text=${encodeURIComponent(message)}`;
-    emailLink.href = `mailto:${profile.email}?subject=${encodeURIComponent(t("composer.emailSubject"))}&body=${encodeURIComponent(message)}`;
+  const showError = (key, field) => {
+    errorKey = key;
+    status.textContent = key ? t(`composer.errors.${key}`) : "";
+    form.classList.toggle("has-error", Boolean(key));
+    replyInput.toggleAttribute("aria-invalid", field === replyInput);
+    if (field) field.focus();
+  };
+
+  const renderSent = () => {
+    if (!lastSent) return;
+    select("[data-composer-sent-title]", sent).textContent = t("composer.sentTitle");
+    select("[data-composer-sent-text]", sent).textContent = t(lastSent.name ? "composer.sentTextNamed" : "composer.sentText", {
+      name: lastSent.name,
+      reply: lastSent.reply_to,
+    });
+  };
+
+  const setSending = (isSending) => {
+    form.classList.toggle("is-sending", isSending);
+    submitButton.disabled = isSending;
+    submitButton.setAttribute("aria-busy", String(isSending));
+    submitLabel.textContent = t(isSending ? "composer.sending" : "composer.send");
+  };
+
+  const submit = async () => {
+    const payload = {
+      name: nameInput.value.trim(),
+      reply_to: replyInput.value.trim(),
+      needs: NEEDS.filter((key) => selected.has(key)),
+      details: detailsInput.value.trim(),
+      lang: getLanguage(),
+      website: trapInput.value,
+    };
+
+    if (!payload.needs.length && !payload.details) return showError("empty", detailsInput);
+    if (!payload.reply_to) return showError("reply", replyInput);
+    if (!isReachable(payload.reply_to)) return showError("replyInvalid", replyInput);
+
+    showError("");
+    setSending(true);
+    const slowTimer = window.setTimeout(() => (status.textContent = t("composer.waking")), SLOW_SEND_MS);
+    const result = await api.send(payload);
+    window.clearTimeout(slowTimer);
+    setSending(false);
+
+    if (result !== "sent") return showError(result === "rate_limited" ? "rateLimited" : "failed");
+
+    status.textContent = "";
+    lastSent = payload;
+    renderSent();
+    form.classList.add("is-sent");
+    sent.hidden = false;
+    sent.focus();
   };
 
   needsContainer.addEventListener("change", (event) => {
@@ -214,12 +346,43 @@ function initComposer(form) {
     update();
   });
 
-  form.addEventListener("input", update);
-  form.addEventListener("submit", (event) => event.preventDefault());
+  form.addEventListener("input", () => {
+    update();
+    if (errorKey) showError("");
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (api && !form.classList.contains("is-sending")) submit();
+  });
+
+  if (api) {
+    // Wake the server once the visitor starts writing, or when the section comes close.
+    form.addEventListener("focusin", api.wake, { once: true });
+    new IntersectionObserver((entries, observer) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      api.wake();
+      observer.disconnect();
+    }, { rootMargin: "600px 0px" }).observe(form);
+  }
+
+  select("[data-composer-reset]", form).addEventListener("click", () => {
+    form.reset();
+    selected.clear();
+    lastSent = null;
+    sent.hidden = true;
+    form.classList.remove("is-sent");
+    render();
+    nameInput.focus();
+  });
 
   const render = () => {
     renderNeedChips(needsContainer, selected);
     update();
+    renderHint();
+    renderSent();
+    if (!form.classList.contains("is-sending")) submitLabel.textContent = t("composer.send");
+    if (errorKey) status.textContent = t(`composer.errors.${errorKey}`);
   };
 
   render();
@@ -234,8 +397,8 @@ function initComposer(form) {
  */
 export function initContact({ day, button, copyStatus, links, composer }) {
   initDayStrip(day);
-  renderLinks(links);
-  onLanguageChange(() => renderLinks(links));
+  renderProfileLinks(links);
+  onLanguageChange(() => renderProfileLinks(links));
   initCopyEmail(button, copyStatus);
   initComposer(composer);
 }

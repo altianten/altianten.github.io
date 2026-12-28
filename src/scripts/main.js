@@ -3,6 +3,7 @@ import { select, selectAll } from "./core/dom.js";
 import { initAbout } from "./features/about.js";
 import { initClocks } from "./features/clock.js";
 import { initContact } from "./features/contact.js";
+import { initFooter } from "./features/footer.js";
 import { initHeader } from "./features/header.js";
 import { initHeroField } from "./features/hero-field/index.js";
 import { applyTranslations } from "./features/i18n.js";
@@ -33,7 +34,7 @@ function boot() {
 
   const log = initLog({
     section: select("#log"),
-    navItem: select('[data-nav-item="log"]'),
+    navItems: selectAll('[data-nav-item="log"]'),
     list: select("[data-log-list]"),
     filters: select("[data-log-filters]"),
     emptyMessage: select("[data-log-empty]"),
@@ -66,6 +67,8 @@ function boot() {
     links: select("[data-contact-links]"),
     composer: select("[data-composer]"),
   });
+
+  initFooter(select("[data-site-footer]"));
 
   initReveal();
 

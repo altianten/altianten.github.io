@@ -3,3 +3,11 @@ dist/
 .DS_Store
 *.log
 
+
+# Contact API (server/)
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+server/.env
+.env.local

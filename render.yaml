@@ -1,0 +1,24 @@
+# Render Blueprint for the contact API in server/.
+# New → Blueprint → pick this repo. Render redeploys it when files in server/ change.
+services:
+  - type: web
+    name: ian-portfolio-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://altianten.github.io
+      # Fill these in on Render; at least one channel (Telegram or email) must be set.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NOTIFY_EMAIL
+        sync: false
