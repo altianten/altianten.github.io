@@ -30,7 +30,7 @@ export const skills = [
   { label: "Flask", uses: ["Flask"], level: 4 },
   {
     label: "Web development",
-    uses: ["HTML", "CSS", "JavaScript", "Tailwind CSS", "Leaflet.js"],
+    uses: ["HTML", "CSS", "JavaScript", "TypeScript", "Astro", "Tailwind CSS"],
     level: 4,
   },
   {
