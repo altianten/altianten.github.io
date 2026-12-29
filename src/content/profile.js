@@ -72,7 +72,7 @@ export const profile = {
       "I've worked with a university, a vocational school, small businesses and a village tourism community. I care about the parts nobody sees at first glance: clean data, honest numbers, and code that's easy to pick up later.",
     ],
     id: [
-      "Aku Ian, full-stack data analyst yang juga membangun dashboard, tools AI, dan website. Kebanyakan proyekku berawal dari orang-orang yang terjebak spreadsheet dan kerja manual, lalu berakhir jadi website, dashboard, atau model yang benar-benar mereka andalkan.",
+      "Aku Ian yang juga membangun dashboard, tools AI, dan website. Kebanyakan proyekku berawal dari orang-orang yang terjebak spreadsheet dan kerja manual, lalu berakhir jadi website, dashboard, atau model yang benar-benar mereka andalkan.",
       "Aku pernah bekerja dengan universitas, SMK, UMKM, sampai komunitas desa wisata. Yang paling kuperhatikan justru bagian yang jarang terlihat: data yang bersih, angka yang jujur, dan kode yang gampang dilanjutkan orang lain.",
     ],
   },
