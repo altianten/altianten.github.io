@@ -14,8 +14,8 @@ export const profile = {
   initials: "",
 
   role: {
-    en: "Full-stack data analyst",
-    id: "Full-stack data analyst",
+    en: " ",
+    id: " ",
   },
 
   location: {
@@ -68,7 +68,7 @@ export const profile = {
 
   bio: {
     en: [
-      "I'm Ian, a full-stack data analyst who also builds dashboards, AI tools and websites. Most of my projects start with people stuck on spreadsheets and manual work, and end with a website, dashboard or model they actually rely on.",
+      "I'm Ian, a   who also builds dashboards, AI tools and websites. Most of my projects start with people stuck on spreadsheets and manual work, and end with a website, dashboard or model they actually rely on.",
       "I've worked with a university, a vocational school, small businesses and a village tourism community. I care about the parts nobody sees at first glance: clean data, honest numbers, and code that's easy to pick up later.",
     ],
     id: [

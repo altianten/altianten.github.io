@@ -4,9 +4,9 @@
  */
 export const en = {
   meta: {
-    title: "{name}, full-stack data analyst",
+    title: "{name},  ",
     description:
-      "Portfolio of {name}, a full-stack data analyst. Data analysis, dashboards, machine learning, AI tools and websites, with the story behind each one.",
+      "Portfolio of {name}, a  . Data analysis, dashboards, machine learning, AI tools and websites, with the story behind each one.",
   },
   a11y: {
     skipToContent: "Skip to content",
